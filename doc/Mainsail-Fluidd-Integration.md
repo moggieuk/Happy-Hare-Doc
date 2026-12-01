@@ -62,7 +62,8 @@ instead.
 </p>
 
 See [Feature: Spoolman / Filament Hub](Feature-Spoolman.md) for the Spoolman
-side of this.
+side of this, including which `spoolman_support` mode to choose (`push` is
+recommended if you run Spoolman).
 
 ## Maintenance and State Recovery
 

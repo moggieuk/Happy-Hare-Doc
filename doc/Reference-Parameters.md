@@ -97,7 +97,7 @@ the full picture.
 | `endless_spool_eject_gate` | `-1` | Which gate to eject filament remains to - `-1` = the current gate |
 | `endless_spool_auto_groups` | `0` | Build groups automatically from gate-map material and RGB color; ignores alpha and rejects manual `GROUPS=` assignments. See [automatic grouping](Feature-Endless-Spool-Runout.md#automatic-groups-from-the-gate-map) |
 | `default_endless_spool_groups` | *(empty)* | Default manual group membership per gate; empty gives each gate its own group |
-| `spoolman_support` | `off` | `off`/`readonly`/`push`/`pull` - see [Feature: Spoolman / Filament Hub](Feature-Spoolman.md) for what each does |
+| `spoolman_support` | `off` | `off`/`readonly`/`push`/`pull`. Use `off` without Spoolman and `push` with it; `readonly` (gate assignments not visible in Spoolman, no NFC auto-create) and `pull` (Spoolman owns the gate map, for print farms) need care - see [Feature: Spoolman / Filament Hub](Feature-Spoolman.md) for what each does |
 | `spoolman_pending_id_timeout` | `20` s | How long a pending gate assignment (spool ID, NFC tag or TD-1 scan) stays valid before being voided |
 | `spoolman_led_segment` | `gate_status` | Which LED segment(s) show the pending-assignment overlay: `gate_status`, `status`, or `both` |
 | `spoolman_nfc_auto_create` | `0` | Auto-create a Spoolman spool from an unrecognized NFC tag's metadata - see [Feature: NFC/RFID Reading](Feature-NFC.md) |

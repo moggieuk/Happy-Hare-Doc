@@ -67,7 +67,9 @@ Gates / Filaments:
 If you've enabled [Spoolman](Feature-Spoolman.md), the same command gains an
 `Id:` field and everything else about it works identically - it's the same
 command and the same map either way, just with one extra column. See that
-page for the Spoolman-specific console format and sync behavior.
+page for the Spoolman-specific console format and sync behavior. The one
+exception is `spoolman_support: pull`, where Spoolman owns the map and
+`MMU_GATE_MAP` can only change a gate's status and speed override.
 
 !!! tip
     The initial map (and the defaults `MMU_GATE_MAP RESET=1` restores) come
