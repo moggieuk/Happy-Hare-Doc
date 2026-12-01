@@ -477,9 +477,9 @@ of just failing to resolve:
 1. `nfc_deep_read: 1` on the unit (default) - auto-create needs the parsed
    tag data, not just a UID.
 2. `spoolman_nfc_auto_create: 1` in `mmu.cfg`.
-3. `spoolman_support: push` or `pull` in `mmu.cfg` - `off`/`readonly` never
-   write to Spoolman, so auto-create is suppressed regardless of this
-   setting in those modes.
+3. `spoolman_support: push` (recommended) or `pull` in `mmu.cfg` -
+   `off`/`readonly` never create spools in Spoolman, so auto-create is
+   suppressed regardless of this setting in those modes.
 
 With all three set, scanning a brand-new tag that carries recognizable
 filament data (see [Concept](#concept)) creates the spool in Spoolman and

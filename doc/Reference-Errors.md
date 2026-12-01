@@ -363,7 +363,7 @@ From `MMU_CHECK_GATE`, including the check during print start.
 | `TD-1: Moonraker response timed out`, `TD-1: Moonraker bridge unavailable: ...` or `TD-1: scanner {s} is disconnected` | TD-1 | The TD-1 couldn't be reached through Moonraker. | Check the Moonraker `[td1]` component and the USB connection. See [TD-1](Feature-TD1.md). |
 | `TD-1: no fresh measurement for gate {g}` | TD-1 | *Warning.* Filament passed the scanner but no reading arrived in time. | Try again; check the scanner. |
 | `Error while ... spoolman ...` with `Moonraker/spoolman may not be configured (check moonraker.log)` | Spoolman | *Error, no pause.* A Spoolman request through Moonraker failed. | Check `moonraker.log` and the Spoolman settings (see [Spoolman](Feature-Spoolman.md)). |
-| `Spoolman mode is 'pull': ...` or `Cannot use NEXT_SPOOLID feature with spoolman_support: pull ...` | Spoolman | *Error.* The change isn't allowed in `pull` mode. | Change the spool in Spoolman, or use `push` mode. |
+| `Spoolman mode is 'pull': ...` or `Cannot use NEXT_SPOOLID feature with spoolman_support: pull ...` | Spoolman | *Error.* The change isn't allowed in `pull` mode. | Assign the spool with `MMU_SPOOLMAN GATE=<n> SPOOLID=<id>` or in Spoolman, or use `push` mode. |
 
 ## Heaters, Fans and eSpooler
 

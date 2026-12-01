@@ -26,6 +26,23 @@ modes:
 | `push` | yes | yes | yes | no |
 | `pull` | yes | yes | yes | yes |
 
+!!! tip "Which mode should I use?"
+    - **`off`** - recommended if you don't run Spoolman. Happy Hare never
+      contacts it. This is the default.
+    - **`push`** - recommended if you do run Spoolman. You keep managing
+      gates on the printer with `MMU_GATE_MAP` (or a UI), and each
+      assignment is written to Spoolman so that Spoolman, and anything else
+      that reads it, can see where this printer's spools are.
+    - **`readonly`** - use with caution. Gate assignments are not written to
+      Spoolman, so nothing else can see where this printer's spools are, and
+      [NFC auto-create](Feature-NFC.md#auto-creating-spools-from-unknown-tags)
+      is unavailable. Choose it only if you don't want Happy Hare writing
+      to your Spoolman database.
+    - **`pull`** - use with caution. Spoolman owns the gate map, so it can't
+      be edited locally with `MMU_GATE_MAP`; assign spools with
+      `MMU_SPOOLMAN GATE=<n> SPOOLID=<id>` or in Spoolman itself. Intended
+      for print farms.
+
 `off` and `readonly` never write gate assignments to Spoolman - the local
 gate map (persisted in `mmu_vars.cfg`) is the only copy that exists. `push`
 also writes the local gate map to Spoolman, purely so it's visible there;
@@ -190,6 +207,10 @@ spoolman_led_segment        : gate_status   # gate_status | status | both
 spoolman_nfc_auto_create    : 0     # Auto-create a Spoolman spool from an unknown scanned tag - see Feature-NFC.md
 ```
 
+Leave `spoolman_support` at `off` if you don't run Spoolman and set it to
+`push` if you do; `readonly` and `pull` suit narrower cases - see
+[Which mode should I use?](#concept) above.
+
 `spoolman_pending_id_timeout` governs how long a "pending" `SpoolId` (set
 with `NEXT_SPOOLID`, see [Tuning](#tuning) below, or by a shared NFC/RFID
 scan) stays valid waiting for the next spool to be loaded, before it's
@@ -214,7 +235,9 @@ Full parameter reference: [`MMU_SPOOLMAN`](Reference-Commands.md#mmu_spoolman),
 [`MMU_GATE_MAP`](Reference-Commands.md#mmu_gate_map).
 
 Day-to-day gate assignment normally goes through `MMU_GATE_MAP`, which
-updates the local gate map first and then syncs to Spoolman if enabled:
+updates the local gate map first and, in `push` mode, then writes the
+assignment to Spoolman (in `pull` mode it can't change the assignment at
+all - use `MMU_SPOOLMAN`, below):
 
 ```text
 MMU_GATE_MAP GATE=0 SPOOLID=5          # Assign spool 5 to gate 0
@@ -237,7 +260,7 @@ that support it.
 maintenance:
 
 ```text
-MMU_SPOOLMAN                            # Show this printer's gate/spool assignments in Spoolman
+MMU_SPOOLMAN                            # Show this printer's gate/spool assignments in Spoolman (push/pull only)
 MMU_SPOOLMAN GATE=1 SPOOLID=5           # Remotely associate gate 1 with spool 5 (any existing gate for spool 5 is cleared)
 MMU_SPOOLMAN GATE=1                     # Unassign whatever spool is on gate 1
 MMU_SPOOLMAN SPOOLINFO=1                # Show usage/remaining weight for spool 1 (0 or -1 = current active spool)
@@ -473,8 +496,13 @@ sequenceDiagram
 
 Set a `SpoolId` per gate with `MMU_GATE_MAP GATE=<n> SPOOLID=<id>`; Happy
 Hare fetches and applies that spool's material/color from Spoolman
-immediately, and again in bulk at every startup. Nothing is ever written
-back to Spoolman in this mode.
+immediately, and again in bulk at every startup. The active spool is still
+reported, so usage is logged against it, but gate assignments are never
+written to Spoolman: neither Spoolman nor any other printer or tool reading
+it can see which spool is in which gate, and
+[NFC auto-create](Feature-NFC.md#auto-creating-spools-from-unknown-tags) is
+unavailable. Use `push` unless you specifically don't want Happy Hare
+writing to your Spoolman database.
 
 <pre class="hh-mermaid">
 sequenceDiagram
@@ -495,6 +523,7 @@ sequenceDiagram
 
 #### `push`
 
+The recommended mode if you run Spoolman.
 Same day-to-day commands as `readonly`, but every assignment is also
 pushed to Spoolman so it shows up there (see [Commands](#commands) above),
 and the full gate map is pushed once at startup too. The local
@@ -542,9 +571,11 @@ sequenceDiagram
 
 #### `pull`
 
+Intended for print farms; on a single printer `push` is the better choice.
 Manage assignments with `MMU_SPOOLMAN` instead of `MMU_GATE_MAP` (see
-[Commands](#commands)); Spoolman is authoritative and the local gate map
-is overwritten to match, both at startup and whenever you push a change. A
+[Commands](#commands)), or in Spoolman itself; Spoolman is authoritative and
+the local gate map is overwritten to match, both at startup and whenever an
+assignment changes. A
 gate with no `SpoolId` assigned shows only its bare status
 (`Empty`/`Unknown`) since there's no local attribute data to fall back on.
 
@@ -608,9 +639,11 @@ Gate | SpoolId
 3    | 41
 ```
 
-Changing the *local* gate map in this mode doesn't stick - the next sync
-overwrites it from Spoolman. Use `MMU_SPOOLMAN GATE=<n> SPOOLID=<id>` to
-change the assignment remotely instead, which then propagates back down.
+The *local* gate map can't be edited in this mode: `MMU_GATE_MAP` only
+accepts a gate's status and speed override, and rejects a spool ID,
+material, color or other filament attribute with an error. Use
+`MMU_SPOOLMAN GATE=<n> SPOOLID=<id>` to change the assignment remotely
+instead (or change it in Spoolman), which then propagates back down.
 
 ### Re-syncing / recovering
 
@@ -736,9 +769,14 @@ unknown spool, while gates 3 and 5 are the gates Happy Hare reported as empty.
     console is attached, but seeing it occasionally just confirms
     everything is connected.
 
-- **Gate assignments don't match what you expect in `pull` mode** - remember
-  local edits don't stick; use `MMU_SPOOLMAN`, not `MMU_GATE_MAP`, to change
-  anything, or the next sync will overwrite it.
+- **Gate assignments don't match what you expect in `pull` mode**, or
+  **"Spoolman mode is 'pull': Can only set gate status and speed override
+  locally"** - Spoolman owns the gate map in this mode; use `MMU_SPOOLMAN`,
+  not `MMU_GATE_MAP`, to change an assignment, or change it in Spoolman.
+
+- **"Spoolman gate map not available. Spoolman mode is: readonly"** -
+  `MMU_SPOOLMAN` with no parameters lists the assignments held in Spoolman,
+  which only exist in `push` or `pull` mode.
 
 - **"Cannot use NEXT_SPOOLID feature with spoolman_support: pull"** - expected
   in `pull` mode; use `MMU_SPOOLMAN GATE=<n> SPOOLID=<id>` instead (see
