@@ -463,6 +463,7 @@ UNIT     = #(int)/name Disambiguate when several units qualify
 ENABLE   = [0|1] Turn the reader on/off (re-inits when enabled)
 READ     = [0|1] Read the addressed reader once and report the UID
 DEEP     = [0|1] With READ=1, also parse and report tag metadata
+GAIN     = [0|1] Query live PN532 receiver gain without initializing or scanning
 REGISTER = [0|1] Read a tag and resolve it in Spoolman
 APPEND   = [0|1] With REGISTER=1, bind the tag to the gate's spool
 INIT     = [0|1] (Re)initialize the addressed reader
@@ -481,6 +482,8 @@ MMU_NFC SHARED=1 ENABLE=0      ...Disable the shared reader
 MMU_NFC CLEAR_PENDING=1        ...Discard a staged tag, keep other pending data
 MMU_NFC GATE=3 READ=1          ...Read the reader on gate 3 and report the result
 MMU_NFC SHARED=1 READ=1 DEEP=1 ...Read the shared reader and show parsed metadata
+MMU_NFC GATE=2 GAIN=1          ...Compare live PN532 gain with configured rx_gain
+MMU_NFC UNIT=unit0 SHARED=1 GAIN=1 ...Query a unit's shared PN532 reader
 MMU_NFC SHARED=1 REGISTER=1    ...Resolve the tag in Spoolman, report only
 MMU_NFC GATE=2 REGISTER=1      ...Read tag on gate 2 and apply to the gate map
 MMU_NFC GATE=2 REGISTER=1 APPEND=1 ...Bind a 2nd tag onto gate 2's existing spool

@@ -297,6 +297,8 @@ and the [development-only comparison](https://github.com/moggieuk/Happy-Hare/com
 
 ## Development
 
+- Add the PN532 [`MMU_NFC GAIN=1` diagnostic](Feature-NFC.md#checking-pn532-receiver-gain) to compare live receiver gain with `rx_gain`. Preserve configured gain across tag activation and reject overlapping reader transactions. ([#1642](https://github.com/moggieuk/Happy-Hare/pull/1642))
+
 - **Custom macro compatibility:** Rename the cut-fragment status field from
   `filament_remaining` to `filament_cut_fragment`. Update
   `printer.mmu.filament_remaining` to `printer.mmu.filament_cut_fragment` and
