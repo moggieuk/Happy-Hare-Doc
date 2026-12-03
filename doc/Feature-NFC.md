@@ -315,6 +315,55 @@ gate 0:  enabled=1 active=1 alive=1 tag=E2003412
 gate 1:  enabled=1 active=0 alive=1 tag=none
 ```
 
+### Checking PN532 receiver gain
+
+Use `GAIN=1` to compare a PN532 reader's live receiver gain with its configured
+`rx_gain`. It queries the hardware without initializing the reader, scanning a
+tag, releasing a target, or changing the gain:
+
+```text
+MMU_NFC GATE=2 GAIN=1
+MMU_NFC UNIT=unit0 SHARED=1 GAIN=1
+MMU_NFC GATES=0,2 GAIN=1
+```
+
+`GATE` and `GATES` use global gate numbers. For a shared reader, `UNIT` selects
+its unit when more than one unit qualifies. The reader must be enabled and
+initialized, and this query is supported only on PN532 readers. If the reader
+reports an active transaction or presence probe, wait until it is idle and retry.
+The query does not interrupt that operation or automatically reinitialize a reader
+that fails to respond.
+
+For a reader configured with `rx_gain: 23`, an example result is:
+
+```{.text .console-output}
+NFC: unit0 gate 2 [unit0_nfc2]: CIU_RFCfg=0x39 | actual_rx_gain=23 dB | configured_rx_gain=23 dB
+```
+
+`CIU_RFCfg` is the raw register value; `actual_rx_gain` is the measured receiver
+gain, and `configured_rx_gain` is the startup setting. An unrecognized hardware
+code is reported as `unknown`, not replaced with the configured value.
+`configured_rx_gain=0 (chip default)` means no startup gain override was requested;
+it does not mean the measured gain is zero or reset a previously retained setting.
+`GAIN=1` is a query flag, not a new gain value.
+
+To check that the configured gain survives a tag read, use a readable tag and
+compare these two queries:
+
+```text
+MMU_NFC GATE=2 INIT=1
+MMU_NFC GATE=2 GAIN=1
+MMU_NFC GATE=2 READ=1
+MMU_NFC GATE=2 GAIN=1
+```
+
+For `rx_gain: 23`, both queries should report `actual_rx_gain=23 dB`. Supported
+nonzero PN532 settings are 18, 23, 33, 38, 43 and 48 dB. Gain affects receiver
+sensitivity, not transmitter power; a higher setting does not guarantee a better
+read at every tag position.
+
+### Scanning a parked gate
+
 `MMU_NFC_SCAN` re-reads the tag on a gate that's already parked - useful if
 you swapped the spool without unloading/reloading, or a reader missed the
 tag the first time. It jogs the filament within
