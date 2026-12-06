@@ -61,7 +61,7 @@ unless noted.
 | `filament_pos` | int | Fine-grained filament position, `-1` unknown to `10` fully loaded in the extruder (11 named positions in total) |
 | `filament_direction` | int | `1` load, `-1` unload, `0` unknown |
 | `pending_spool_id` | int | Spoolman spool ID that will auto-assign to the next filament inserted, `-1` if none pending |
-| `pending_td` | float or None | Off-path TD-1 measurement waiting for the next load/preload, `None` if none pending |
+| `pending_td1` | dict or None | Off-path TD-1 reading waiting for the next load/preload: `td` (float), `color` (`RRGGBB`) and `scan_time` (ISO 8601, UTC). `None` if none pending |
 | `tool_extrusion_multipliers` / `tool_speed_multipliers` | list[float] | Current `M221`/`M220` multipliers, one per tool |
 | `action` | string | `Idle` \| `Loading` \| `Unloading` \| `Loading Ext` \| `Exiting Ext` \| `Forming Tip` \| `Cutting Tip` \| `Heating` \| `Checking` \| `Homing` \| `Selecting` \| `Cutting Filament` \| `Purging` \| `Preload` \| `Unknown` |
 | `sync_drive` | bool | Gear stepper currently synced to the extruder |
