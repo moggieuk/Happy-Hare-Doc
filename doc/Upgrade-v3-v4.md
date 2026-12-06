@@ -70,15 +70,19 @@ from that checkout and choosing option 2 (upgrade to v4) instead.
 ### Return to v3 after completing a v4 setup
 
 If you already completed the upgrade and want to return to the preserved v3
-configuration, uninstall v4, copy the saved `mmu.V3` directory back into the
-active `mmu` location, then switch branches and choose option 1 when asked:
+configuration, uninstall v4, copy the saved `HH-backups/mmu.V3` directory back
+into the active `mmu` location, then switch branches and choose option 1 when asked:
 
 ```bash
 cd ~/Happy-Hare
 ./install.sh -d
-cp -a ~/printer_data/config/mmu.V3 ~/printer_data/config/mmu
+cp -a ~/printer_data/config/HH-backups/mmu.V3 ~/printer_data/config/mmu
 ./install.sh -b v3
 ```
+
+If the upgrade used an older installer, the saved directory may still be
+`~/printer_data/config/mmu.V3`; use that source path instead. Legacy `mmu.V3`
+directories are not moved by the timestamped-backup migration.
 
 The uninstall removes the Happy Hare includes from `printer.cfg` and the Happy
 Hare sections from `moonraker.conf`. The v3 upgrade run keeps your restored v3
@@ -134,9 +138,9 @@ and you will find it will only take 10 minutes or so to make updates for your
 particular setup. It is recommended to open the saved `.cfg` files from
 the v3 install in another window for quick reference. While `menuconfig` is
 open they are still in `~/printer_data/config/mmu`. Once you save, `install.sh`
-renames that directory to `mmu.V3` (or `mmu.V3-<timestamp>` if an `mmu.V3`
-already exists), removes the old Happy Hare includes from `printer.cfg` and
-`moonraker.conf`, and installs the new v4 files.
+moves that directory to `HH-backups/mmu.V3` (or
+`HH-backups/mmu.V3-<timestamp>` if that destination already exists), removes the
+old Happy Hare includes from `printer.cfg` and `moonraker.conf`, and installs the new v4 files.
 
 ## See also
 

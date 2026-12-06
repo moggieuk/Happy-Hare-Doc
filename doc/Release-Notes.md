@@ -297,6 +297,8 @@ and the [development-only comparison](https://github.com/moggieuk/Happy-Hare/com
 
 ## Development
 
+- Store installer configuration backups in `HH-backups` under the Klipper configuration directory and move legacy timestamped backups there during installation. [Backup recovery](GettingStarted-Installer-Configurator.md#recovering-configuration-from-a-backup) accepts both locations and preserves multi-unit configurations together. ([#1652](https://github.com/moggieuk/Happy-Hare/pull/1652))
+
 - Add the PN532 [`MMU_NFC GAIN=1` diagnostic](Feature-NFC.md#checking-pn532-receiver-gain) to compare live receiver gain with `rx_gain`. Preserve configured gain across tag activation and reject overlapping reader transactions. ([#1642](https://github.com/moggieuk/Happy-Hare/pull/1642))
 
 - **Custom macro compatibility:** Rename the cut-fragment status field from
