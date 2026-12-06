@@ -862,14 +862,14 @@ MMU_SYNC_GEAR_MOTOR SYNC=0 ...Unsync the gear motor from the extruder
 **Parameters**
 
 ```{.text .console-output}
-SHARED   = [0|1] Target the unit's off-path scanner
+OFFPATH  = [0|1] Target the unit's off-path scanner
 GATE     = #(int) Target the scanner serving this gate
 GATES    = g,g,g Target several gates' scanners
 UNIT     = #(int)/name Disambiguate when several units qualify
 SERIAL   = # Target one scanner by USB serial
 ENABLE   = [0|1] Turn Happy Hare's use of the scanner on/off
 AUTO     = [0|1] Override the unit's td1_auto_update until restart
-READ     = [0|1] Poll Moonraker now instead of using the cache
+READ     = [0|1] Poll Moonraker now and report what each scanner reads
 REGISTER = [0|1] Apply the scanner's measurement to GATE
 SET_COLOR = [0|1] Overwrite filament_color with the measured color
 INIT     = [0|1] Reboot the addressed scanner and await recovery
@@ -884,7 +884,7 @@ QUIET    = [0|1] Don't report non-essential status
 Examples:
 MMU_TD1                        ...Report status of all scanners
 MMU_TD1 DETAILS=1              ...As above plus scan time and attribution
-MMU_TD1 SHARED=1 ENABLE=0      ...Disable the off-path scanner
+MMU_TD1 OFFPATH=1 ENABLE=0     ...Disable the off-path scanner
 MMU_TD1 CLEAR_PENDING=1        ...Discard a staged measurement, keep other pending data
 MMU_TD1 GATE=3 READ=1          ...Poll the scanner serving gate 3 and report the result
 MMU_TD1 GATE=2 REGISTER=1      ...Apply a measurement to gate 2 (as if auto-scanned)

@@ -132,8 +132,8 @@ use an empty entry, not `-`, for a gate without a scanner. Omit
 `td1_device` if there is no off-path scanner. For an off-path-only setup,
 omit `td1_devices`.
 
-!!! tip "Shared bowden versus SHARED=1"
-    `MMU_TD1 SHARED=1` addresses the **off-path** scanner. Address a scanner
+!!! tip "Shared bowden versus OFFPATH=1"
+    `MMU_TD1 OFFPATH=1` addresses the **off-path** scanner. Address a scanner
     in a shared bowden through a gate it serves (`GATE=0`, for example) or
     its `SERIAL=`. Several gates or units may reference the same physical
     scanner; enabling or disabling that device affects all of them.
@@ -217,8 +217,8 @@ filament through the scanner or guarantee a new optical measurement.
 MMU_TD1                          # Status of all known scanners and pending measurement
 MMU_TD1 DETAILS=1                # Include attribution and per-gate measurements
 MMU_TD1 GATE=3 READ=1            # Poll and report the scanner serving gate 3
-MMU_TD1 SHARED=1 ENABLE=0        # Disable use of the off-path scanner
-MMU_TD1 SHARED=1 ENABLE=1        # Enable it again
+MMU_TD1 OFFPATH=1 ENABLE=0       # Disable use of the off-path scanner
+MMU_TD1 OFFPATH=1 ENABLE=1       # Enable it again
 MMU_TD1 GATE=2 AUTO=1            # Automatic updates until restart
 MMU_TD1 GATE=2 REGISTER=1        # Apply the latest measurement to this explicit gate
 MMU_TD1 GATES=0,1 SET_COLOR=1    # Force measured colors into the filament-color fields
@@ -235,15 +235,15 @@ MMU_TD1 INIT_ALL=1               # Reboot every known scanner
     | USB serial | `SERIAL=<serial>` selects one physical reader, including a discovered reader not assigned to any gate | `MMU_TD1 SERIAL=TD1-A READ=1` |
     | One gate | `GATE=<n>` selects the reader serving that gate and identifies its unit | `MMU_TD1 GATE=2 READ=1` |
     | Several gates | `GATES=<n,n,...>` selects the readers serving those gates | `MMU_TD1 GATES=0,1 ENABLE=1` |
-    | Shared bench reader | `SHARED=1` selects the unit's off-bowden reader (`td1_device`) | `MMU_TD1 SHARED=1 READ=1` |
+    | Off-path bench reader | `OFFPATH=1` selects the unit's off-bowden reader (`td1_device`) | `MMU_TD1 OFFPATH=1 READ=1` |
 
     Choose **one** of these selectors per command. A reader in the common
     bowden after the Splitter/Buffer is addressed through a gate it serves
-    or its serial; `SHARED=1` refers to the bench reader.
+    or its serial; `OFFPATH=1` refers to the bench reader.
 
     `UNIT=<number or name>` adds unit context when needed; it is not a
     separate reader selector. For example,
-    `MMU_TD1 UNIT=unit0 SHARED=1 READ=1` selects unit0's bench reader on a
+    `MMU_TD1 UNIT=unit0 OFFPATH=1 READ=1` selects unit0's bench reader on a
     multi-unit machine. `AUTO=` also needs `UNIT=` on a multi-unit machine
     when the selection does not already identify a unit, such as
     `MMU_TD1 UNIT=unit0 SERIAL=TD1-A AUTO=1`.
@@ -324,7 +324,7 @@ gate numbers across all units:
 |---|---|
 | `gate_td` | Per-gate TD, or `None` if unmeasured |
 | `gate_td1_color` | Per-gate measured `RRGGBB` color, or an empty string |
-| `pending_td` | Off-path TD waiting for the next load/preload, or `None` |
+| `pending_td1` | Off-path reading waiting for the next load/preload: a dict of `td`, `color` (`RRGGBB`) and `scan_time`, or `None` |
 | `td1` | Per-gate policy: `''` for no scanner, `enabled`, `auto`, or `disabled`. This is not a connectivity indicator |
 | `active_filament.td` | TD for the active filament, or `None` if unmeasured |
 
