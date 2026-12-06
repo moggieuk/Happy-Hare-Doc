@@ -249,7 +249,10 @@ run first.
 In multi-unit mode, `.mmu_config` contains the shared menuconfig choices and files
 such as `.mmu_config_unit0` contain each unit's choices. The installer copies them
 into `~/printer_data/config/mmu/` and backs up the previous `mmu` directory to a
-timestamped location before installing.
+timestamped directory under `~/printer_data/config/HH-backups/` before installing.
+All units are backed up together. Restoring an MMU backup restores the whole
+configuration, including the shared and per-unit menuconfig files; see
+[Recovering Configuration from a Backup](GettingStarted-Installer-Configurator.md#recovering-configuration-from-a-backup).
 
 Saved-state migration runs at Klipper startup against the actual
 `[save_variables]` object. The installer records unit changes in generated

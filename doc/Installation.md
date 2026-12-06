@@ -50,8 +50,9 @@ on the same machine, override the paths directly:
 ```
 
 !!! note
-    An existing install is never overwritten outright - it's moved to a
-    timestamped backup directory (e.g. `mmu.old-20260807-102329`) and the new one is
+    An existing install is never overwritten outright - it's copied to a
+    timestamped directory under `~/printer_data/config/HH-backups/`
+    (e.g. `mmu.old-20260807-102329`) and the new one is
     rebuilt from your previous choices plus whatever you change this run.
 
 
