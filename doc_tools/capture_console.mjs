@@ -300,11 +300,12 @@ Object.assign(recipes, {
   // The gate menu: Select, Load and Unload from a spool's pop-up, on a BoxTurtle gate (the espooler assists the load and rewinds on unload)
   'clip-gate-menu': { out: CONSOLE, run: async s => {
     await s.profile('boxturtle2_ercf')
+    await s.run('MMU_SELECT GATE=4')
     await s.clip('gate-menu.webp', async () => {
       await itemClick(s, 5, 'Select'); await s.settle()
       await itemClick(s, 5, 'Load'); await s.settle()
       await itemClick(s, 5, 'Unload'); await s.settle()
-    }, { scale: 0.6, fps: 8, quality: 50 })
+    }, { scale: 0.6, fps: 6, quality: 45 })
   } },
 })
 
