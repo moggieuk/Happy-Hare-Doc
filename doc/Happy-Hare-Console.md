@@ -4,7 +4,8 @@ The Happy Hare Console is a browser app that shows your MMU working: the filamen
 path from spool to nozzle, drawn to your machine's own geometry and animated move by
 move, with a step-by-step trace beside it. It follows the printer live, replays a
 toolchange you have just run, or opens a recording someone saved earlier. You can also
-drive the MMU from it: click a spool for a menu of load, unload, select and more.
+drive the MMU from it: click a spool for a menu of load, unload, select and more, remap tools by dragging,
+assign Spoolman spools to gates, change parameters live and watch where the toolhead goes during a toolchange.
 
 !!! note "Not the simulator's console"
     This is not the terminal that `make console` starts for the [simulator](Dev-Simulator.md),
@@ -21,11 +22,11 @@ using the Console to [set up and debug](Feature-Telemetry.md#tuning) your config
 
 ### What you need
 
-- A printer running Klipper, Moonraker and Happy Hare v4.
+- A printer running Klipper, Moonraker and Happy Hare v4.3.0 or later.
 - **nginx**, which Mainsail and Fluidd images already include.
-- For animated movement, a Happy Hare version with
-  [motion telemetry](Feature-Telemetry.md) (newer than v4.2.0) and Happy Hare's `[mmu_telemetry]` Moonraker
-  component, see [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). Without telemetry the Console
+- For animated movement, [telemetry](Feature-Telemetry.md) turned on (`default_telemetry_mode` in `mmu.cfg`, or
+  `MMU_TELEMETRY`) and Happy Hare's `[mmu_telemetry]` Moonraker component, see
+  [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). Without telemetry the Console
   still follows the printer's live status, and it can still play saved recordings.
 
 ### Install
@@ -39,13 +40,15 @@ cd Happy-Hare-Console
 ./install.sh
 ```
 
-The installer does two things and prints the Console's address when it finishes:
+The installer does three things and prints the Console's address when it finishes:
 
-1. **Adds an nginx site of its own**, beside Mainsail or Fluidd, on the first free port from 8090 (for example
-   `http://<printer>:8090/`). The site serves the Console and passes the Moonraker connection through, exactly as
+1. **Downloads the latest release** into `~/happy-hare-console`, as Mainsail and Fluidd are kept in folders of their own.
+   The Console is a built web app, so nothing is compiled on the printer.
+2. **Adds an nginx site of its own**, beside Mainsail or Fluidd, on the first free port from 8090 (for example
+   `http://<printer>:8090/`). The site serves that folder and passes the Moonraker connection through, exactly as
    Mainsail's site does, so the page and the API share an origin and nothing needs adding to Moonraker's
    `cors_domains`.
-2. **Registers the checkout with Moonraker's update manager**, so the Console appears in the update list of Mainsail and
+3. **Registers it with Moonraker's update manager**, so the Console appears in the update list of Mainsail and
    Fluidd. Restart Moonraker once to see it there.
 
 It asks before using `sudo`, tests the nginx configuration before reloading, and puts the previous configuration back
@@ -56,28 +59,38 @@ if nginx rejects the change. Running it again keeps the same port.
 | `-p <port>` | First port to try for the Console (default 8090) |
 | `-m <port>` | Moonraker's port (default 7125) |
 | `-c <dir>` | Klipper config directory holding `moonraker.conf` (default `~/printer_data/config`) |
+| `-b` | Install the newest release, pre-releases included, and follow the beta channel |
 | `-y` | Answer yes to the prompt |
 | `-u` | Uninstall |
+
+The checkout is only needed to run the installer. It can be deleted afterwards, or kept for uninstalling.
 
 The installer does not belong to Happy Hare: it is not part of `./install.sh` in the Happy Hare directory, and Happy Hare's
 own installer does not install, update or remove it.
 
 ### Updating
 
-Use the update manager in Mainsail or Fluidd, or run `git pull` in the `Happy-Hare-Console` folder. The site serves the folder
-directly, so there is nothing to reinstall. The entry the installer adds to `moonraker.conf`:
+Use the update manager in Mainsail or Fluidd. It downloads each new release into the same folder, so there is nothing
+to reinstall. The entry the installer adds to `moonraker.conf`:
 
 ```ini
 [update_manager happy-hare-console]
-type: git_repo
-path: ~/Happy-Hare-Console
-origin: https://github.com/moggieuk/Happy-Hare-Console.git
-primary_branch: main
-is_system_service: False
+type: web
+channel: stable
+repo: moggieuk/Happy-Hare-Console
+path: ~/happy-hare-console
 ```
+
+Every change is published as a pre-release first. To follow those, install with `-b`, or set `channel: beta` in that
+entry and restart Moonraker.
 
 Updating Happy Hare and updating the Console are independent. If a new Console expects something a
 newer Happy Hare provides, update both.
+
+!!! note "Installed before the Console had releases?"
+    An early install served the checkout's `console/` folder and its update manager entry was `type: git_repo`. That
+    folder is gone, so such an install stops working when its checkout is updated. Remove it and install again
+    (`git pull`, `./install.sh -u`, `./install.sh`); pass `-p` to keep the same port.
 
 ### Uninstalling
 
@@ -86,8 +99,8 @@ cd ~/Happy-Hare-Console
 ./install.sh -u
 ```
 
-This removes the nginx site and the update manager entry. No other site is touched. Delete the folder afterwards if you no
-longer want it.
+This removes the nginx site, the update manager entry and `~/happy-hare-console`. No other site is touched. Delete the
+checkout afterwards if you no longer want it.
 
 ### Troubleshooting the install
 
@@ -99,15 +112,15 @@ longer want it.
 
 ### Other ways to host it
 
-Any static web server can serve the repository's `console/` folder. The page connects to Moonraker at its own origin, so either
-proxy Moonraker's paths as the repository's `nginx/happy-hare-console.conf` does, or set the connection address in the page
-and allow the page's host in Moonraker's `cors_domains`.
+Any static web server can serve the files in a release's `happy-hare-console.zip`. The page connects to Moonraker at its
+own origin, so either proxy Moonraker's paths as the repository's `nginx/happy-hare-console.conf` does, or set the
+connection address in the page and allow the page's host in Moonraker's `cors_domains`.
 
 ### Trying it without a printer
 
 Load a saved recording (a `.jsonl` file) to play it with no printer at all. Or run the Happy Hare
 [simulator](Dev-Simulator.md#the-happy-hare-console-in-the-simulator), which serves the Console itself from a
-`Happy-Hare-Console` folder next to the Happy Hare checkout.
+`Happy-Hare-Console` checkout next to the Happy Hare one.
 
 ## The layout
 
@@ -118,23 +131,26 @@ Load a saved recording (a `.jsonl` file) to play it with no printer at all. Or r
 | | Panel | What it does |
 |---|---|---|
 | 1 | Connection status | Whether the page is connected to the printer or simulator |
-| 2 | Theme | Switch between dark and light |
-| 3 | [Connection](#connection-and-data-source) | Printer address, data source, save and load recordings, record to log |
-| 4 | [Playback](#playback) | Step through, play and jump between toolchanges |
-| 5 | [Tool mapping](#tool-mapping) | Which gate each tool is mapped to, and EndlessSpool groups |
-| 6 | [Runtime parameters](#runtime-parameters) | Change a setting or macro variable live |
-| 7 | [Toolhead config](#toolhead-config) | Change toolhead distances live |
-| 8 | [Simulator setup](#simulator-only-controls) | Simulator only: restart on another profile |
-| 9 | [Settings](#settings) | Spool appearance and playback options |
-| 10 | Mode and step line | The data source in use, the playback state and the current step |
-| 11 | Filament status | The gate, filament position and tip position at the current step |
-| 12 | Macro names | The purge and tip-forming macros in use; click one to browse its variables |
-| 13 | [Unit footer](#the-scene) | Each unit's logo, name, climate and heater |
-| 14 | [Sensor and device readout](#sensors-and-devices) | Every sensor and device, with live state |
-| 15 | [Console](#console) | Happy Hare's responses |
-| 16 | [Command box](#console) | Send any G-code command |
-| 17 | [Movement trace](#movement-trace) | Every recorded step, in order |
-| 18 | [Timeline](#movement-trace) | Scrub through the recording; ticks mark toolchanges |
+| 2 | [Settings](#settings) | Theme, spool appearance, language, playback speeds and the panel layout |
+| 3 | [Connection](#connection-and-data-source) | Printer address, data source, load a recording, record to log |
+| 4 | [Simulator](#simulator-only-controls) | Simulator only: restart on another profile, or load a configuration |
+| 5 | [Playback](#playback) | Step through, play and jump between toolchanges |
+| 6 | [Tool mapping](#tool-mapping) | Which gate each tool is mapped to, and EndlessSpool groups; edited by dragging |
+| 7 | [Sensors & Components](#sensors-and-components) | Every sensor, with live state, and other devices |
+| 8 | [Runtime parameters](#runtime-parameters) | Change a setting or macro variable live |
+| 9 | Mode and step line | The view in use, the playback state and the current step |
+| 10 | Filament status | The gate, filament position and tip position at the current step |
+| 11 | Macro names | The purge and tip-forming macros in use; click one to browse its variables |
+| 12 | [Unit footer](#the-scene) | Each unit's logo, name, climate, heater, shared NFC reader and off-path TD-1 scanner |
+| 13 | [Spoolman library](#spoolman-library) | Every spool Spoolman knows; drag one onto a gate |
+| 14 | [Toolhead movement](#toolhead-movement) | The build plate from above with the toolhead's path during an MMU command |
+| 15 | [Movement trace](#movement-trace) | Every recorded step, in order. In the Live view, [Status capture](#status-capture) takes its place |
+| 16 | [Timeline](#movement-trace) | Scrub through the recording; ticks mark toolchanges. **Save** exports it |
+| 17 | [Console](#console) | Happy Hare's responses |
+| 18 | [Command box](#console) | Send any G-code command |
+
+Every panel can be shut with the arrow in its heading, and moved or resized with the
+[panel layout](#panel-layout) in Settings.
 
 ## Connection and data source
 
@@ -144,24 +160,25 @@ Load a saved recording (a `.jsonl` file) to play it with no printer at all. Or r
 
 The **Printer / simulator URL** defaults to the server that served the page. Change it and press
 **Connect** to point the page at another printer. The green **Live** badge shows when the page is
-following the newest data.
+showing the printer as it is now.
 
-**Data source** chooses what the scene shows:
+**Data source** chooses between the Console's two views:
 
-- **Live status subscription** follows the printer's published state only (filament position, sensors,
-  heaters, gate map). Motion is shown as a smooth glide to each new position: it is cosmetic, not a
-  reconstruction of what the motors did. Needs nothing beyond Happy Hare itself.
-- **Telemetry stream** replays the recorded events, so every move, homing outcome and cut is animated as it
-  happened. Playback controls and the movement trace appear in this mode. It needs the telemetry
-  component (see [Telemetry](Feature-Telemetry.md)).
-- **Loaded telemetry recording** appears after you load a file. Only the file drives the scene; the
-  printer cannot change it.
+- **Live status subscription** (the *Live view*) follows the printer's published state only (filament position,
+  sensors, heaters, gate map). Where the gate's Bowden length is calibrated the tip is placed from Happy Hare's live
+  filament position; otherwise it moves between the places each state stands for. Motion between updates is a smooth
+  glide: it is cosmetic, not a reconstruction of what the motors did. Needs nothing beyond Happy Hare itself, and is
+  what a printer connection starts in. [Status capture](#status-capture) lists the updates as they arrive.
+- **Telemetry stream** (the *Telemetry view*) replays the recorded events, so every move, homing outcome and cut is
+  animated as it happened. The [movement trace](#movement-trace) appears in this view. It needs the telemetry
+  component (see [Telemetry](Feature-Telemetry.md)); where that is missing the choice is disabled with a hint.
 
-**Save telemetry** downloads what the page has captured (the latest 7,000 events) as a `.jsonl`
-file. **Load telemetry** opens a file saved that way, or a recording from Moonraker's `logs` folder
-(see [Telemetry](Feature-Telemetry.md#debug-a-problem-from-a-recording)). A loaded recording starts
-paused at the beginning, and printer controls are disabled. Press **Connect** to leave the
-recording and return to the printer.
+Your choice is remembered across reconnects.
+
+**Load telemetry** opens a file saved from the trace's **Save** button, a recording from Moonraker's `logs` folder
+(see [Telemetry](Feature-Telemetry.md#debug-a-problem-from-a-recording)) or a saved status capture. A loaded recording
+starts paused at the beginning; only the file drives the scene, and printer controls are disabled. Press **Reconnect**
+to leave the recording and return to the printer.
 
 **Record to log** is shown only when connected to a printer on the telemetry stream. It shows the
 recording mode and changes it (`MMU_TELEMETRY`): **Off**, **On**, or **Next toolchange only**. See
@@ -174,21 +191,30 @@ recording mode and changes it (`MMU_TELEMETRY`): **Off**, **On**, or **Next tool
 </p>
 
 The top row moves between larger points: **Beginning**, **Previous toolchange**, **Play** (which becomes
-**Pause**), **Next toolchange** and **End, go live**. The bottom row works a step at a time: **Previous step**,
+**Pause**), **Next toolchange** and **End, follow stream**. The bottom row works a step at a time: **Previous step**,
 **Play previous step in reverse**, **Play one step** and **Next step**.
 
 - **Play** animates everything captured and then follows the printer live. While playing, pressing it again
   finishes the current step and pauses.
 - **Previous** and **Next**, and the timeline, inspect the captured state without rewinding Happy Hare itself, and
   stop automatic playback.
-- **End, go live** skips the backlog and follows the printer.
+- **End, follow stream** skips the backlog and follows the printer.
 - Previous toolchange goes first to the start of the toolchange you are in, then to earlier ones.
-- With the page focused and not typing in a field: **Left** and **Right** arrows go a step back or forward;
-  **Shift+Left** plays the previous step in reverse and **Shift+Right** plays the next one.
+- With the page focused and not typing in a field: **Left** and **Right** (or **Up** and **Down**) go a step back
+  or forward; with **Shift** they play the previous step in reverse or the next one; with **Ctrl** they jump to the
+  previous or next toolchange.
 
-Playback uses the feed speed in the recording, whatever pace the printer ran at. Acceleration is recorded but not
-reproduced. Very short moves are held for at least 120 ms so they remain visible. Tick **Compress Bowden playback
-time** in [Settings](#settings) to shorten long, fast transfers in proportion to how much shorter the tube is drawn.
+In the Live view the panel is titled **Status playback** and steps back through the status updates the page has
+seen, in the same way.
+
+Playback uses the feed speed in the recording, whatever pace the printer ran at. The Bowden is drawn much shorter than
+it is, so by default fast Bowden moves play at twice their speed and purges at four times; change that with the
+**Bowden speed** and **purge speed** choices in [Settings](#settings), or untick them all for real time. Acceleration
+is recorded but not reproduced for filament moves. Very short moves are held for at least 120 ms so they remain visible.
+
+You can pause and still [send commands](#the-gate-menu): the menus, the tool map and the parameter editor work whenever
+the page is connected and either following the printer or paused. A command sent from a paused Telemetry view returns
+it to the stream so you see the result.
 
 ## The scene
 
@@ -202,16 +228,26 @@ the extruder and the nozzle. Spool color, material fill level and gate status co
 
 - **The rack slides** so the selected spool stays under the Bowden exit; arrows at the edge scroll it by hand
   until the next gate selection.
+- **Spools** show their color, how full they are and, with **Show tool numbers**, the tool mapped to each gate. Point
+  at one for its filament details. An eject winds the filament back and fades the spool to empty; a preload fades it in.
+- **The bypass**, where the machine has one, has a spool slot of its own with a three-item menu (Select, Load, Unload).
 - **Unit footer.** Under each unit: the vendor's logo, the unit's `display_name`, humidity and temperature from its
   environment sensor, and the heater target with a heating icon (a drying icon while a gate is drying or queued).
   Where each gate has its own heater or sensor, the footer shows the selected gate's values with a tooltip listing
-  every gate. The footer is read from the live printer, so a loaded recording has none.
+  every gate. A unit's shared NFC reader and off-path TD-1 scanner sit here too, each with a [menu](#td-1-and-nfc-menus).
+  The footer is read from the live printer, so a loaded recording has none.
 - **Sensors** light as the filament crosses them. A sensor's last reading limits how far the drawn tip may go, so
   the picture never shows filament where a sensor says there is none. A move that contradicts a sensor
   holds at the last safe position and shows an amber **!** with the sensor details.
+- **The nozzle** shows the residual filament and any cut fragment in their own colors, and the purge that pushes them
+  out: the old color fades into the new as the purge proceeds.
 - A blue **i** box describes selector moves ("Positioning selector 4.2 -> 46.2 mm").
-- **Show dimensions** (under the scene) toggles the measurement labels: Bowden length, extruder-to-entry,
-  blade position and so on.
+- **Dimensions** (**Show dimensions** in Settings) label the Bowden length, extruder-to-entry, blade position, gate
+  parking and so on. Click one to open its parameter in [Runtime parameters](#runtime-parameters).
+- **When the MMU pauses**, a red box gives the reason, the extruder heater's state and the idle timeout countdown,
+  with **Unlock** and **Resume** buttons.
+- **A macro's prompt** (the dialog Mainsail and Fluidd show for `action:prompt`) appears in the Console too, and its
+  buttons work.
 - Click a spool or a gate number, while connected, for the [gate menu](#the-gate-menu).
 
 The picture is a schematic reading of commanded motion and sensor observations, not a simulation of melting
@@ -220,7 +256,7 @@ filament.
 ## Watching a toolchange
 
 These clips are replays of a single toolchange each, recorded from the [simulator](Dev-Simulator.md) with
-**Compress Bowden playback time** on. The simulator runs the real Happy Hare logic with a fake printer
+the default playback speeds. The simulator runs the real Happy Hare logic with a fake printer
 underneath, and these show the same animation a printer produces.
 
 ### Tip forming
@@ -285,12 +321,24 @@ all from the menu. *Profile `boxturtle2_ercf`.*
 | Unload | `MMU_UNLOAD` | The selected gate, loaded |
 | Eject | `MMU_EJECT GATE=n` | The selected gate, or another gate on a unit that can crossload |
 | Check Gate | `MMU_CHECK_GATE GATE=n` | Always |
-| Scan NFC Tag | `MMU_NFC_SCAN GATE=n` | As Preload; shown only where the gate has an NFC reader |
+| Scan NFC | `MMU_NFC_SCAN GATE=n` | The gate's reader is enabled, the gate holds filament and is not the loaded one; shown only where the gate has its own NFC reader |
 
-Unavailable items are grayed. Nothing can be sent while printing, with the MMU disabled or when not connected.
+Unavailable items are grayed. Nothing can be sent while printing, with the MMU disabled, when not connected, while
+a step is playing or while the MMU is in the middle of an action; pause playback, or go to the end, to use the menu.
 The menu closes when you choose an item, press Escape, click elsewhere, move the pointer off it or after eight seconds.
 The rules are the same as the MMU panel in
 [Mainsail / Fluidd](Mainsail-Fluidd-Integration.md).
+
+### TD-1 and NFC menus
+
+A **TD-1 scanner** drawn in the filament path has a menu for its gate: **Measure** (or **Measure · moves filament**
+where the filament has to be brought to the scanner), **Apply measured color**, **Scan on every load: on / off** and
+**Disable scanner**. The off-path scanner's lens in a unit's footer offers **Apply waiting reading to gate n**,
+**Discard waiting reading** and **Read now**. See [TD-1](Feature-TD1.md).
+
+A unit's **shared NFC reader**, also in the footer, shows the tag it holds and how long a waiting spool is kept. Its
+menu offers **Read tag**, **Look up tag in Spoolman**, **Discard waiting tag** and **Disable reader**. See
+[NFC / RFID](Feature-NFC.md).
 
 ## Tool mapping
 
@@ -298,10 +346,38 @@ The rules are the same as the MMU panel in
   <img src="Happy-Hare-Console/tool-mapping.png" alt="The tool mapping chart" width="40%">
 </p>
 
-The tool-to-gate chart: tools on the left, gates on the right, a line from each tool to its gate, and a lettered bracket
+The tool-to-gate chart: tools on the left, gates on the right, a line from each tool to its gate, and a bracket
 for each [EndlessSpool](Feature-Endless-Spool-Runout.md) group of more than one gate. The selected tool, its gate
-and that gate's group are highlighted. It is read-only and follows playback, so it also works for a recording. To
-change the map see [Gate/TTG Maps](Feature-Gate-TTG-Maps.md).
+and that gate's group are highlighted. It follows playback, so it also works for a recording.
+
+While connected, with the MMU enabled, the map and the groups are edited in the chart itself:
+
+- **Begin** with a click in the panel. A click on a tool or an arrow picks that arrow; a click on a gate picks
+  every arrow that ends there. **Edit** shows in the heading while the edit lasts.
+- **Remap** by dragging a gate onto another: the picked arrows that end on it go with it, or all of its arrows
+  where none is picked.
+- **EndlessSpool groups** are changed by dragging a gate's group handle onto another's: the two gates are joined,
+  or parted where they are already together. The handles are not offered while Happy Hare sets the groups itself
+  (`endless_spool_auto_groups`).
+- **Undo** takes back the last change.
+- **Apply** with Return. Nothing is sent until then: the map goes as one `MMU_TTG_MAP` and the groups as one
+  `MMU_ENDLESS_SPOOL`. A click outside the panel, or ten seconds without a change, asks whether to apply or keep
+  editing. **Escape** abandons the changes.
+- **Reset**, shown when no edit is under way, puts the map and the groups back to their configured defaults after
+  asking.
+
+See also [Gate/TTG Maps](Feature-Gate-TTG-Maps.md).
+
+## Sensors and components
+
+<p align="center">
+  <img src="Happy-Hare-Console/readout.png" alt="The Sensors & Components panel" width="40%">
+</p>
+
+Open **Sensors & Components** for every sensor (lit when triggered, gray when disabled) and the state of other
+devices such as the buffer and extruder. Click a sensor to disable or enable it (`MMU_SENSORS`); sensors can only be
+toggled at the live end, so choose **End, follow stream** first. Disabling one is the quickest way to see how Happy
+Hare behaves without it.
 
 ## Runtime parameters
 
@@ -313,33 +389,59 @@ Pick a **MMU unit**, then a **Parameter** (type in the filter box to narrow the 
 **Apply MMU_TEST_CONFIG**. The change goes through Happy Hare's own validation, so an unacceptable value is refused by
 the command itself, and the change appears in the trace as a **config** step.
 
+- Parameters are grouped: machine wide, the unit's own, its toolhead's distances (such as
+  `toolhead_extruder_to_nozzle`) and each macro's variables.
 - Values are Python literals: `52`, `True`, `[1, 2]`. The type must stay compatible with the existing one.
 - Hardware settings are not editable here.
 - Changes are temporary. Put a value that works in your `.cfg` file.
-- **Macro variables** appear under separate macro-name headings and are applied with `SET_GCODE_VARIABLE`. Click the
-  **purge macro** or **tip-forming macro** name above the scene to jump to its variables. Output variables and
-  variables assigned by macro bodies are not listed.
+- **Macro variables** are applied with `SET_GCODE_VARIABLE`. Click the **purge macro** or **tip-forming macro** name
+  above the scene to jump to its variables. Output variables and variables assigned by macro bodies are not listed.
+- A dimension label in the scene, or a marked position in [Toolhead movement](#toolhead-movement), opens its
+  parameter here when clicked.
 
-## Toolhead config
-
-<p align="center">
-  <img src="Happy-Hare-Console/toolhead-config.png" alt="The Toolhead config panel" width="40%">
-</p>
-
-Appears when the machine has a toolhead section. Choose the toolhead, a parameter (such as
-`toolhead_extruder_to_nozzle`) and a numeric value. A toolhead shared by several units is listed once with those
-units, and a change affects all of them. Like the runtime parameters, edits are sent as `MMU_TEST_CONFIG`.
-
-## Sensors and devices
+## Toolhead movement
 
 <p align="center">
-  <img src="Happy-Hare-Console/readout.png" alt="The expanded Sensor and device readout" width="85%">
+  <img src="Happy-Hare-Console/toolhead-movement.png" alt="The Toolhead movement panel: the build plate from above with a tip cut's path, and the height beside it" width="60%">
 </p>
 
-Expand **Sensor and device readout** under the scene for every sensor (lit when triggered, gray when disabled)
-and the state of other devices such as heaters and fans. Click a sensor to disable or enable it
-(`MMU_SENSORS`); sensors can only be toggled at the live end, so choose **End, go live** first.
-Disabling one is the quickest way to see how Happy Hare behaves without it.
+The build plate from above, with the toolhead's path during an MMU command, and beside it a strip showing the height
+along that path.
+
+- **In the Telemetry view** every move Happy Hare made inside an MMU command is drawn as commanded, so a park, a tip
+  cut or a purge can be stepped through. Each `G1` or `G0` is a step in the trace. The path starts again at each load,
+  unload or toolchange.
+- **In the Live view** the position Klipper reports is drawn, with a trail while Happy Hare is working.
+- **Marked positions** come from the macros' own variables: the parks of `_MMU_SEQUENCE_VARS`, the cutter pin of
+  `_MMU_CUT_TIP_VARS` with where the cut starts and is approached from, Blobifier's tray, brush and shaker, and the
+  position parking has saved. Point at one for its coordinates; click one to open its variable in
+  [Runtime parameters](#runtime-parameters).
+- **Origin**, in the heading, says which corner of the printer X 0, Y 0 is at, since Klipper does not.
+- **The height strip** is scaled to the heights the path reaches, so a hop of a millimeter shows. Its dashed lines are
+  the park plane, the lowest it may be, and Blobifier's heights.
+- **Parked** shows in the heading while the toolhead is parked, with what it parked for and how far the filament is
+  retracted: `Parked for pause · retracted 2 mm`.
+
+## Spoolman library
+
+<p align="center">
+  <img src="Happy-Hare-Console/spoolman-library.png" alt="The Spoolman library: shelves of spools, each with its id and material" width="100%">
+</p>
+
+Where Happy Hare is connected to [Spoolman](Feature-Spoolman.md), the library shows every spool Spoolman knows, on
+shelves under the scene. A spool already in a gate shows the printer, unit and gate it is in instead.
+
+- **Find a spool** by typing a material, filament name or vendor, or by choosing a color.
+- **Assign** by dragging a spool onto a gate. The gate takes the spool's id, material, color and temperature at once;
+  a spool it replaces goes back to the library.
+- **Clear** a gate by dragging its spool back onto the library.
+- **The mode** line under the shelves gives Happy Hare's `spoolman_support`: *off* (spools cannot be assigned),
+  *read only* (assignments are stored locally), *push* (the gate is written to Spoolman) or *pull* (Spoolman decides
+  what is in each gate). Click it to change the setting. A spool in use by another printer cannot be taken.
+- **Refresh** reads the spools from Spoolman again.
+
+It opens as a drawer at the foot of the scene. Untick **Show Spoolman library as drawer** in Settings to make it a
+panel of its own that can be placed like any other.
 
 ## Console
 
@@ -349,43 +451,70 @@ Disabling one is the quickest way to see how Happy Hare behaves without it.
 
 The **Console** shows Happy Hare's responses (the latest 500 lines), independently of playback. Type any command in
 the box and press **Run**; commands sent from here are watched, and the page follows them. The box remembers earlier
-commands. On a printer it starts empty, so a stray Enter never starts a load.
+commands. On a printer it starts empty, so a stray Enter never starts a load. **Show actions** adds the `action:`
+lines macros send to the display.
 
 ## Movement trace
 
 <p align="center">
-  <img src="Happy-Hare-Console/trace.png" alt="The movement trace and timeline" width="85%">
+  <img src="Happy-Hare-Console/trace.png" alt="The movement trace and timeline" width="60%">
 </p>
 
 Every recorded step in order, each with its sequence number, time and type: **move**, **homing move**, **G1** (an
-extruder move made by Happy Hare), **state changed**, **selector**, **gate changed**, **espooler**, **cut**,
-**release** and **config**. Click a row to jump to it. The slider under the trace scrubs through the whole
-recording, with a tick for each toolchange labelled with its tool. The page keeps the latest 7,000 events; a simulator
-restart begins a new capture.
+extruder or toolhead move made by Happy Hare), **state changed**, **selector**, **gate changed**, **gate emptied**,
+**espooler**, **cut**, **release** and **config**. Click a row to jump to it. The slider under the trace scrubs
+through the whole recording, with a tick for each toolchange labeled with its tool (**U** for an unload). **Save**
+downloads what the page has captured as a `.jsonl` file. The page keeps the latest 5,000 events (**Event window size**
+in Settings changes that); a simulator restart begins a new capture.
 
 **Show internal updates** adds diagnostic rows and expandable raw records to the trace. Playback, the step
 buttons and the timeline skip them.
 
+### Status capture
+
+In the Live view, **Status capture** takes the trace's place. It lists every change the status subscription reports
+for the MMU as it arrives. The playback controls step back through those updates, the slider scrubs through them and
+**Save** exports them; **Load telemetry** opens such a file again, exactly as it was seen. It holds only what the
+page has seen since it connected.
+
 ## Settings
 
 <p align="center">
-  <img src="Happy-Hare-Console/settings.png" alt="The Settings panel" width="40%">
+  <img src="Happy-Hare-Console/settings.png" alt="The Settings menu" width="40%">
 </p>
 
-- **Spool type**, **Shadows**, **Viewing angle** and **Spool spacing** change how the spool rack is drawn.
-- **Show unit logos** and **Show unit names** hide either part of the unit footer.
-- **Compress Bowden playback time** shortens fast transfers, in proportion to the drawing. With it off, the
-  Bowden is drawn shorter but takes the real distance / speed time.
+The gear at the top right opens the settings.
 
-The theme toggle in the header switches between dark and light.
+- **Dark mode** switches the theme.
+- **Spool type**, **Shadows**, **Viewing angle** and **Spool spacing** change how the spool rack is drawn.
+- **Show unit logos**, **unit names**, **tool numbers** and **dimensions** choose what the scene shows.
+- **Show Spoolman library as drawer** keeps the library at the foot of the scene, or makes it a panel.
+- **Language** follows the browser unless you choose one.
+- **Event window size** is how many events are kept for replay, from 500 to 10,000.
+- **Bowden speed** (x2, x4) and **purge speed** (x4, x8) shorten those parts of telemetry playback. The defaults are
+  x2 and x4.
+- **Documentation**, at the foot, opens this page.
+
+### Panel layout
+
+**Panel layout** is a small map of the page: the side column's panels on the left and the main area's on the right.
+Drag a tile to move its panel within its column. Click a main tile to switch its panel between full and half width;
+two half panels next to each other sit side by side. **Reset** returns to the usual layout.
+
+### Where settings are kept
+
+Everything chosen here, the panel layout, which panels are shut and the toolhead chart's **Origin** are remembered.
+They are kept on the printer, in Moonraker's database, so another browser that connects to the same printer gets
+them, and in the browser, so the page is right before it connects. When the Console connects, the printer's copy wins.
 
 ## Simulator-only controls
 
 These appear only when the page is connected to the [simulator](Dev-Simulator.md#the-happy-hare-console-in-the-simulator), and
 are hidden on a printer:
 
-- **Simulator setup**: restart on another built-in profile, or upload a configuration directory.
-- The **Buffer** and **Encoder** panels, which set object values directly.
+- In the **Connection** panel: **Restart profile** boots a fresh session on another built-in profile, and **Load config**
+  uploads a configuration directory (the folder holding `printer.cfg`, or its `mmu` folder).
+- The **Debug** group at the foot of Settings.
 
 ## Troubleshooting
 
@@ -394,10 +523,13 @@ are hidden on a printer:
 
 **403 after installing.** Run `chmod o+x ~`.
 
-**Telemetry stream shows no steps.** The telemetry component is not loaded - see
+**Telemetry stream cannot be chosen, or shows no steps.** The telemetry component is not loaded - see
 [Telemetry: Troubleshooting](Feature-Telemetry.md#troubleshooting).
 
-**The gate menu does nothing.** It is disabled while printing, when the MMU is disabled or when not connected.
+**The gate menu does nothing.** It is disabled while printing, when the MMU is disabled, when not connected, while a
+step is playing and while the MMU is busy.
+
+**The Spoolman library is empty.** Happy Hare is not connected to Spoolman, or `spoolman_support` is off.
 
 ## See also
 

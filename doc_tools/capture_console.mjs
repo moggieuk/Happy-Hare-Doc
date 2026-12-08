@@ -1,6 +1,6 @@
 // Screenshots and animated clips of the Happy Hare Console, driven by the simulator.
 //
-//   node doc_tools/capture_console.mjs [--only NAME[,NAME...]] [--list] [--url URL] [--doc DIR]
+//   node doc_tools/capture_console.mjs [--only NAME[,NAME...]] [--list] [--url URL] [--doc DIR] [--readme DIR]
 //
 // The simulator must already be running and serving the app, from a Happy Hare checkout that matches
 // HAPPY_HARE_REF, with the Happy-Hare-Console checkout beside it:   make console ARGS='--profile boxturtle2_ercf --seed 7028'
@@ -18,6 +18,8 @@ const args = process.argv.slice(2)
 const option = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback }
 const URL_BASE = option('--url', 'http://127.0.0.1:7125/sim/console/')
 const DOC = path.resolve(option('--doc', path.join(here, '..', 'doc')))
+// The Console repository's own docs folder, for the images its README shows
+const README = path.resolve(option('--readme', path.join(here, '..', '..', 'Happy-Hare-Console', 'docs')))
 const PYTHON = process.env.PYTHON || path.join(here, '..', 'venv', 'bin', 'python')
 const WS_URL = URL_BASE.replace(/^http/, 'ws').replace(/\/sim\/console\/?$/, '/websocket')
 const WIDTH = 1440, HEIGHT = 1040
@@ -40,27 +42,41 @@ class Session {
 
   async open() {
     await this.b.goto(URL_BASE)
-    await this.b.until(`/Connected/.test(document.querySelector('#connection').textContent)`, 60000)
+    await this.b.until(`/Connected to/.test(document.querySelector('#connection').textContent)`, 60000)
+    await sleep(1500)
+    await this.telemetry()
+  }
+
+  // A new browser profile starts on the Live view: the recipes all use the telemetry stream
+  async telemetry() {
+    await this.b.eval(`(() => { const s = document.querySelector('#view-mode'); if (s.value === 'playback') return
+      s.value = 'playback'; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
     await sleep(1500)
   }
 
-  // Restart the simulator on a profile (a fresh capture), tick Compress Bowden playback time, dark theme.
+  // Open or close a panel by its id
+  async panel(selector, open) {
+    const closed = await this.b.eval(`document.querySelector(${JSON.stringify(selector)}).classList.contains('collapsed')`)
+    if (closed === open) { await this.b.click(`${selector} button[aria-expanded]`); await sleep(600) }
+  }
+
+  // Restart the simulator on a profile (a fresh capture), on the telemetry stream and the dark theme.
   async profile(name) {
     const { b } = this
     await b.eval(`(() => { const s = document.querySelector('#profiles'); s.value = ${JSON.stringify(name)}; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
     await b.click('#restart')
     await sleep(3000)
-    await b.until(`/Fresh profile session started/.test(document.querySelector('#message').textContent) && /Connected/.test(document.querySelector('#connection').textContent)`, 180000)
+    await b.until(`/Fresh profile session started/.test(document.querySelector('#simulator-message').textContent) && /Connected to/.test(document.querySelector('#connection').textContent)`, 180000)
     await sleep(3000)
-    await b.eval(`(() => { const c = document.querySelector('#compress-bowden'); if (!c.checked) c.click() })()`)
+    await this.telemetry()
     this.profileName = name
   }
 
   // Send a command from the page, wait for the simulator to finish it, and for the page to catch up.
   async run(command, { settle = true } = {}) {
-    await this.b.eval(`(() => { const i = document.querySelector('#command'); i.value = ${JSON.stringify(command)}; document.querySelector('#command-form').requestSubmit() })()`)
+    await this.b.eval(`(() => { const i = document.querySelector('#command'); i.value = ${JSON.stringify(command)}; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#command-form').requestSubmit() })()`)
     await sleep(500)
-    if (settle) await this.settle()
+    if (settle) { const m = await this.settle(); if (process.env.DEBUG) console.log(command, m.gate, m.tool, m.filament_pos, await this.b.eval(`document.querySelector('#mode').textContent`)) }
   }
 
   async settle() {
@@ -189,50 +205,95 @@ async function tall(s) { const h = await s.b.eval('document.documentElement.scro
 const normal = s => s.b.setView({ width: WIDTH, height: HEIGHT })
 
 const CALLOUTS = [
-  ['#connection', [-20, 12]], ['#theme-toggle', [0, 0]], ['#connection-panel', [0, 12]], ['#sidebar-playback', [0, 12]],
-  ['#tool-mapping', [0, 12]], ['#runtime-parameters', [0, 12]], ['aside:has(.object-choice)', [0, 12]], ['#simulator-controls', [0, 12]], ['#console-settings', [0, 12]],
+  ['#connection', [-20, 12]], ['#settings-toggle', [0, 0]], ['#connection-panel', [0, 12]], ['#simulator-controls', [0, 6]],
+  ['#sidebar-playback', [0, 12]], ['#tool-mapping', [0, 12]], ['#sensor-readout', [0, 12]], ['#runtime-parameters', [0, 12]],
   ['#mode', [-20, 0]], ['#position', [-20, 0]], ['#scene-macros', [-14, 6]], ['[data-part="unit-footer"]', [-14, 10]],
-  ['#sensor-readout', [-14, 10]], ['.mini-console-card', [0, 12]], ['#command', [-14, 0]], ['#trace', [0, 12]], ['#timeline', [-14, 0]],
+  ['#spool-library', [0, 12]], ['#toolhead-movement', [0, 12]], ['[data-panel="trace"]', [0, 12]], ['#timeline', [-14, 0]],
+  ['[data-panel="console"]', [0, 12]], ['#command', [-14, 0]],
 ]
+
+// A load and a change of tool on the BoxTurtle unit, paused where the espooler assists the load
+async function midLoad(s) {
+  await s.run('MMU_LOAD')
+  await s.run('MMU_CHANGE_TOOL GATE=4')
+  await s.seek('espooler.*assist', -1)
+  await s.pause()
+}
+const settingsMenu = async (s, open) => {
+  if ((await s.b.eval(`!document.querySelector('#console-settings')?.checkVisibility()`)) === open) await s.b.click('#settings-toggle')
+  await sleep(600)
+}
 
 Object.assign(recipes, {
   'shots-console': { out: CONSOLE, run: async s => {
     await s.profile('boxturtle2_ercf')
+    await s.run('MMU_SELECT GATE=5')
     await tall(s)
     await s.b.click('#scene [data-part="gate-status-pill"][data-gate="5"]')
     await sleep(1000)
     const menu = await s.b.rect('#gate-menu')
-    await s.shot('gate-menu.png', { x: menu.x - 150, y: menu.y - 40, width: menu.width + 300, height: menu.height + 80 })
+    await s.shot('gate-menu.png', { x: menu.x - 150, y: menu.y - 40, width: menu.width + 300, height: menu.height + 60 })
     await s.b.key('Escape')
     await normal(s)
-    await s.run('MMU_LOAD')
-    await s.run('MMU_CHANGE_TOOL GATE=4')
-    await s.seek('espooler.*assist', -1)
-    await s.pause()
+    await midLoad(s)
+    await s.panel('#sensor-readout', true)
+    await s.panel('#runtime-parameters', true)
     await tall(s)
     await s.b.move(5, 5)
     await s.shotOf('connection.png', '#connection-panel', 6)
     await s.shotOf('playback.png', '#sidebar-playback', 6)
     await s.shotOf('tool-mapping.png', '#tool-mapping', 6)
     await s.shotOf('parameters.png', '#runtime-parameters', 6)
-    await s.shotOf('toolhead-config.png', 'aside:has(.object-choice)', 6)
-    await s.shotOf('simulator-setup.png', '#simulator-controls', 6)
-    const settings = await s.b.rect('#console-settings'), divider = await s.b.rect('.settings-divider')
-    await s.shot('settings.png', { x: settings.x - 6, y: settings.y - 6, width: settings.width + 12, height: divider.y - settings.y + 6 })
-    await s.shotOf('console.png', '.mini-console-card', 6)
-    await s.shotOf('trace.png', '#trace-card, .card:has(#trace)', 6)
-    await s.b.eval(`document.querySelector('#sensor-readout').open = true`)
-    await sleep(500)
-    await s.shotOf('readout.png', '#sensor-readout', 10)
-    await s.b.eval(`document.querySelector('#sensor-readout').open = false`)
+    await s.shotOf('console.png', '[data-panel="console"]', 6)
+    await s.shotOf('trace.png', '[data-panel="trace"]', 6)
     const rack = await s.b.rect('[data-part="unit-footer"]'), scene = await s.b.rect('#scene')
     await s.shot('unit-footer.png', { x: scene.x, y: rack.y - 190, width: scene.width, height: 260 })
-    await normal(s)
+    await settingsMenu(s, true)
+    const settings = await s.b.rect('#console-settings'), debug = await s.b.rect('#debug-settings')
+    await s.shot('settings.png', { x: settings.x - 6, y: settings.y - 6, width: settings.width + 12, height: debug.y - settings.y + 6 })
+    await settingsMenu(s, false)
+    await s.panel('#sensor-readout', false)
+    await s.panel('#runtime-parameters', false)
     // callouts over a full-page capture
     await tall(s)
     await addCallouts(s.b, CALLOUTS)
     await s.shot('layout.png')
     await removeCallouts(s.b)
+    // The whole toolchange's toolhead path, and the library with its spools
+    await s.b.click('#live')
+    await sleep(1500)
+    await s.shotOf('toolhead-movement.png', '#toolhead-movement', 6)
+    await s.panel('#sensor-readout', true)
+    await tall(s)
+    await s.shotOf('readout.png', '#sensor-readout', 6)
+    await s.panel('#sensor-readout', false)
+    await s.panel('#spool-library', true)
+    await sleep(1500)
+    await tall(s)
+    await s.shotOf('spoolman-library.png', '#spool-library', 6)
+    await s.panel('#spool-library', false)
+    await normal(s)
+  } },
+
+  // The images the Console repository's README shows, at twice the size so they stay sharp
+  'shots-readme': { out: README, run: async s => {
+    await s.profile('boxturtle2_ercf')
+    await midLoad(s)
+    await s.b.setView({ width: WIDTH, height: 1150, scale: 2 })
+    await s.b.eval('scrollTo(0, 0)')
+    await sleep(800)
+    await s.b.move(5, 5)
+    const card = await s.b.rect(FIRST_CARD)
+    await s.shot('console.png', { x: 0, y: 0, width: WIDTH, height: card.y + card.height + 24 })
+    await s.b.setView({ width: WIDTH, height: 2400, scale: 2 })
+    await s.b.click('#live')
+    await sleep(1500)
+    await sleep(600)
+    await s.shotOf('toolhead-movement.png', '#toolhead-movement', 0)
+    await s.panel('#spool-library', true)
+    await sleep(1500)
+    await s.shotOf('spoolman-library.png', '#spool-library', 0)
+    await s.panel('#spool-library', false)
     await normal(s)
   } },
 
@@ -291,7 +352,7 @@ try {
   await session.open()
   for (const [name, recipe] of Object.entries(recipes)) {
     if (only.length && !only.includes(name)) continue
-    session.outDir = path.join(DOC, recipe.out)
+    session.outDir = path.resolve(DOC, recipe.out)
     fs.mkdirSync(session.outDir, { recursive: true })
     console.log(`== ${name}`)
     await recipe.run(session)

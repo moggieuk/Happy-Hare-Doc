@@ -116,8 +116,8 @@ How recording behaves:
   Recording is best effort and is not designed to survive a crash.
 
 You do not need to record to a file to use the Console live. The Console can also
-**Save telemetry** from the browser, which exports what it has captured so far (up to the
-latest 7,000 events).
+**Save** it from the browser (beside the trace's timeline), which exports what it has captured so
+far (the latest 5,000 events by default).
 
 ## Printer variables exposed
 
@@ -147,8 +147,8 @@ not to the simulator, which has no recording to files.
 3. Run the toolchange, for example `MMU_CHANGE_TOOL TOOL=1`. The Console animates it as it
    arrives.
 4. Use **Previous toolchange** to return to its start, then step with the arrow keys, or press
-   **Play** to watch it at the real feed speeds. Tick *Compress Bowden playback time* to skip
-   most of a long Bowden move.
+   **Play** to watch it. Fast Bowden moves and purges play faster than real time by default; the
+   speed choices in the Console's Settings change that.
 
 Step to the moves that matter and compare them with your expectations:
 
@@ -171,7 +171,7 @@ Step to the moves that matter and compare them with your expectations:
 
 ### Change a setting and try again
 
-The **Runtime parameters** and **Toolhead config** panels send
+The **Runtime parameters** panel sends
 [`MMU_TEST_CONFIG`](Reference-Commands.md#mmu_test_config) with Happy Hare's normal
 validation, so the change takes effect immediately and appears in the trace as a **config**
 step:

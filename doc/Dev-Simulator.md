@@ -358,34 +358,37 @@ cutter or tip-forming sequence moves, which sensor stopped a homing move. Everyt
   ```bash
   cd ..   # the folder that holds Happy-Hare
   git clone https://github.com/moggieuk/Happy-Hare-Console.git
+  cd Happy-Hare-Console
+  make build
   ```
 
-  The simulator serves `../Happy-Hare-Console/console`. Keep the Console somewhere else by naming its `console` folder in
-  `HH_CONSOLE_DIR`. With neither present the address shows a short message with the `git clone` command; nothing is
-  downloaded for you. Update it with `git pull` in its folder.
+  The simulator serves `../Happy-Hare-Console/dist`, the folder `make build` makes (it needs Node.js 22.18 or later).
+  Keep the Console somewhere else by naming its built folder in `HH_CONSOLE_DIR`. With neither present the address
+  shows a short message with the `git clone` command; nothing is downloaded for you. Update it with `git pull` and
+  `make build` in its folder.
 - **Open it.** Browse to `http://127.0.0.1:7125/sim/console/` (the port shown at startup, or the one you gave
   `--serve`). It connects to the simulator that served it; to look at a different one, change the URL in the
   **Connection** panel and press **Connect**.
 - **Run commands from either place.** The page's command box and the gate menu send commands to the same session as
   the terminal. Moves are animated after the command finishes, then replayed through the trace.
-- **Start another profile without leaving the page.** In the **Simulator setup** panel choose a built-in profile
-  and press **Restart with profile**. It boots a fresh session, which clears the capture and any runtime changes,
+- **Start another profile without leaving the page.** In the **Connection** panel choose a built-in profile
+  and press **Restart profile**. It boots a fresh session, which clears the capture and any runtime changes,
   so save the telemetry first if you want to keep it. The profile list is the same one `--profile` accepts.
 
 <p align="center">
-  <img src="Dev-Simulator/simulator-setup.png" alt="The Simulator setup panel with a profile list and a Restart with profile button" width="40%">
+  <img src="Dev-Simulator/simulator-setup.png" alt="The simulator controls in the Connection panel: a profile list, Restart profile and Load config" width="40%">
 </p>
 
 - **Or load your own configuration.** Choose a folder containing a `printer.cfg` and its `mmu/` directory with
-  **Or load a configuration directory**. It is loaded the way `--profile /path` loads an installed configuration: your
+  **Load config**. It is loaded the way `--profile /path` loads an installed configuration: your
   files are copied to temporary storage and never modified, and saved variables are not imported. A failed boot
   puts the previous profile back.
-- **Toggle sensors.** Expand **Sensor and device readout** and click a sensor to disable or enable it (the same as
+- **Toggle sensors.** Open **Sensors & Components** and click a sensor to disable or enable it (the same as
   `/sensor NAME enable|disable` at the terminal).
 - **A new gate map each start.** An interactive start primes different spools each time, with one spool run out
   and one or two gates left unknown until checked; `--seed N` repeats a session (the seed is printed at startup).
 
-The Buffer and Encoder panels and the Simulator setup panel appear only against the simulator.
+The profile controls in the Connection panel appear only against the simulator.
 Most macro bodies still do not run here (see [Three things that will look like bugs](#three-things-that-will-look-like-bugs)), but
 the servo cutter macros do run for real: the `ercf_mmu_cutter` profile is a single ERCF with a servo cutter at the MMU, so an
 MMU cut can be watched.
