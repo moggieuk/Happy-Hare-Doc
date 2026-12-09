@@ -514,7 +514,7 @@ not in `/Applications`) and the docs venv (Pillow encodes the clips; set `PYTHON
 
 1. From a Happy Hare checkout on `development`, with the
    [Happy-Hare-Console](https://github.com/moggieuk/Happy-Hare-Console) repository cloned beside it (or
-   `HH_CONSOLE_DIR` set), start the simulator with a fixed seed so the gate maps repeat:
+   `HH_CONSOLE_DIR` set) and built with `make build`, start the simulator with a fixed seed so the gate maps repeat:
 
    ```bash
    make console ARGS='--profile boxturtle2_ercf --seed 7028'
@@ -527,22 +527,26 @@ not in `/Applications`) and the docs venv (Pillow encodes the clips; set `PYTHON
    node doc_tools/capture_console.mjs --only clip-cut-outside,shots-console
    ```
 
-Each recipe restarts the simulator on the profile it needs through the app's own **Simulator
-setup** panel, so one running simulator is enough. The profiles used: `boxturtle2_ercf` (layout,
+Each recipe restarts the simulator on the profile it needs through the app's own **Connection**
+panel, so one running simulator is enough. The profiles used: `boxturtle2_ercf` (layout,
 panels, gate menu, espooler), `boxturtle` (tip forming), `ercf_vvd` (cutter after the extruder
 gears), `qidi` (cutter before the extruder gears), `ercf_mmu_cutter` (servo cutter at the MMU).
 
 How the clips are made: a toolchange is run, then replayed from the capture (seek to its start,
 press Play) while Chrome's screencast records the scene card. Frames are cropped, scaled and
 resampled by `assemble_clip.py` into a looping animated WebP, with runs of identical frames merged.
-*Compress Bowden playback time* is ticked so a long Bowden move does not dominate. Keep each clip
-under about 1.5 MB.
+The Console's default playback speeds (x2 Bowden, x4 purge) keep a long Bowden move from dominating.
+Keep each clip under about 1.5 MB.
 
 The numbered callouts on `layout.png` are injected into the page just before the capture
 (`CALLOUTS` in the script), so adding or moving a panel means updating that list and the legend table on
 the page. The Settings screenshot is cropped above the **Debug** divider on purpose.
 **Record to log** exists only against a real printer, so it is described in the page text rather than
 photographed.
+
+`--only shots-readme` takes the three images the Console repository's own README shows, at twice the
+size, into `../Happy-Hare-Console/docs` (or the folder given with `--readme`). The script writes PNG;
+convert `console.png` and `spoolman-library.png` to JPEG there (`sips -s format jpeg -s formatOptions 82`).
 
 ## Exploring, before adding a session
 
