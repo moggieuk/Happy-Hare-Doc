@@ -174,10 +174,11 @@ Step to the moves that matter and compare them with your expectations:
 The **Runtime parameters** panel sends
 [`MMU_TEST_CONFIG`](Reference-Commands.md#mmu_test_config) with Happy Hare's normal
 validation, so the change takes effect immediately and appears in the trace as a **config**
-step:
+step naming the object that changed. Tick **Show internal updates** and open the step's
+**Telemetry details** to see the setting and its new value:
 
 <p align="center">
-  <img src="Feature-Telemetry/config-edit.png" alt="A config entry in the movement trace after toolhead_extruder_to_nozzle was changed to 80" width="75%">
+  <img src="Feature-Telemetry/config-edit.png" alt="A config step in the trace with its telemetry details open, showing toolhead_extruder_to_nozzle changed to 80" width="75%">
 </p>
 
 Rerun the toolchange and compare. Runtime changes are temporary: when a value works, put it in
