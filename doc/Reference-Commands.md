@@ -463,6 +463,7 @@ UNIT     = #(int)/name Disambiguate when several units qualify
 ENABLE   = [0|1] Turn the reader on/off (re-inits when enabled)
 READ     = [0|1] Read the addressed reader once and report the UID
 DEEP     = [0|1] With READ=1, also parse and report tag metadata
+GAIN     = [0|1] Query live PN532 receiver gain without initializing or scanning
 REGISTER = [0|1] Read a tag and resolve it in Spoolman
 APPEND   = [0|1] With REGISTER=1, bind the tag to the gate's spool
 INIT     = [0|1] (Re)initialize the addressed reader
@@ -481,6 +482,8 @@ MMU_NFC SHARED=1 ENABLE=0      ...Disable the shared reader
 MMU_NFC CLEAR_PENDING=1        ...Discard a staged tag, keep other pending data
 MMU_NFC GATE=3 READ=1          ...Read the reader on gate 3 and report the result
 MMU_NFC SHARED=1 READ=1 DEEP=1 ...Read the shared reader and show parsed metadata
+MMU_NFC GATE=2 GAIN=1          ...Compare live PN532 gain with configured rx_gain
+MMU_NFC UNIT=unit0 SHARED=1 GAIN=1 ...Query a unit's shared PN532 reader
 MMU_NFC SHARED=1 REGISTER=1    ...Resolve the tag in Spoolman, report only
 MMU_NFC GATE=2 REGISTER=1      ...Read tag on gate 2 and apply to the gate map
 MMU_NFC GATE=2 REGISTER=1 APPEND=1 ...Bind a 2nd tag onto gate 2's existing spool
@@ -740,6 +743,9 @@ GATE     = #(int)|LAST Gate whose assigned spool (RFID=) or recorded tag (REGIST
 RFID     = _uid_ (or comma-separated UIDs) to write onto the spool. RFID='' to clear
 APPEND   = 1 Add to the existing UID(s) instead of replacing them
 REGISTER = 1 Bind the gate's already-recorded UID onto SPOOLID (needs spoolman_support != pull)
+MIGRATE  = native|extra Move all tag UIDs to Spoolman's native tags (>= 0.27), or back to the legacy extra field
+DRYRUN   = 1 With MIGRATE=, only report what would move
+           With MIGRATE=, GATE= limits the migration to the spool assigned to that gate (temporary, for testing)
 ```
 
 ```{.text .console-output}
@@ -751,6 +757,10 @@ MMU_SPOOLMAN_TAG GATE=0 RFID=E2003412              ...Same, for whichever spool 
 MMU_SPOOLMAN_TAG GATE=3 SPOOLID=87 REGISTER=1      ...Bind gate 3's already-known tag uid to newly-created spool 87
 MMU_SPOOLMAN_TAG GATE=LAST SPOOLID=87 REGISTER=1   ...Bind last gate preloaded already-known tag uid to spool 87
 MMU_SPOOLMAN_TAG SPOOLID=87 REGISTER=1             ...Bind currently selected gate's tag uid to spool 87
+MMU_SPOOLMAN_TAG MIGRATE=native DRYRUN=1          ...Report how many legacy extra-field tags would become native Spoolman tags
+MMU_SPOOLMAN_TAG MIGRATE=native                    ...Link every legacy extra-field tag natively (also done automatically at startup)
+MMU_SPOOLMAN_TAG MIGRATE=extra                     ...(Developer) Move native tags back into the extra field, to re-test migration
+MMU_SPOOLMAN_TAG MIGRATE=extra GATE=2              ...(Developer) Same, but only for the spool assigned to gate 2
 
 See MMU_SPOOLMAN read or change gate-spool assignment in spoolman
 ```
@@ -852,14 +862,14 @@ MMU_SYNC_GEAR_MOTOR SYNC=0 ...Unsync the gear motor from the extruder
 **Parameters**
 
 ```{.text .console-output}
-SHARED   = [0|1] Target the unit's off-path scanner
+OFFPATH  = [0|1] Target the unit's off-path scanner
 GATE     = #(int) Target the scanner serving this gate
 GATES    = g,g,g Target several gates' scanners
 UNIT     = #(int)/name Disambiguate when several units qualify
 SERIAL   = # Target one scanner by USB serial
 ENABLE   = [0|1] Turn Happy Hare's use of the scanner on/off
 AUTO     = [0|1] Override the unit's td1_auto_update until restart
-READ     = [0|1] Poll Moonraker now instead of using the cache
+READ     = [0|1] Poll Moonraker now and report what each scanner reads
 REGISTER = [0|1] Apply the scanner's measurement to GATE
 SET_COLOR = [0|1] Overwrite filament_color with the measured color
 INIT     = [0|1] Reboot the addressed scanner and await recovery
@@ -874,7 +884,7 @@ QUIET    = [0|1] Don't report non-essential status
 Examples:
 MMU_TD1                        ...Report status of all scanners
 MMU_TD1 DETAILS=1              ...As above plus scan time and attribution
-MMU_TD1 SHARED=1 ENABLE=0      ...Disable the off-path scanner
+MMU_TD1 OFFPATH=1 ENABLE=0     ...Disable the off-path scanner
 MMU_TD1 CLEAR_PENDING=1        ...Discard a staged measurement, keep other pending data
 MMU_TD1 GATE=3 READ=1          ...Poll the scanner serving gate 3 and report the result
 MMU_TD1 GATE=2 REGISTER=1      ...Apply a measurement to gate 2 (as if auto-scanned)
@@ -883,6 +893,26 @@ MMU_TD1 GATES=0,1 SET_COLOR=1  ...Use the measured color as those gates' filamen
 MMU_TD1 UNIT=0 AUTO=1          ...Auto-apply readings on unit 0's scanners
 MMU_TD1 GATE=2 INIT=1          ...Reboot the scanner on gate 2
 MMU_TD1 INIT_ALL=1             ...Reboot every scanner on all units
+```
+
+### MMU_TELEMETRY
+
+*Record motion telemetry to the Moonraker log*
+
+**Parameters**
+
+```{.text .console-output}
+MMU_TELEMETRY [MODE=[off|on|toolchange]]
+  MODE=on          ...record everything until switched off
+  MODE=toolchange  ...record the next load, unload or toolchange command, then stop
+  MODE=off         ...stop recording
+  (no parameters)  ...report the current mode and the default (default_telemetry_mode in mmu.cfg)
+```
+
+```{.text .console-output}
+Examples:
+MMU_TELEMETRY MODE=toolchange ...then run T1 to capture just that toolchange
+MMU_TELEMETRY MODE=off ...close the log
 ```
 
 ### MMU_TOOL_OVERRIDES
@@ -1250,7 +1280,7 @@ MMU_SOAKTEST_LOAD_SEQUENCE UNIT=1 FULL=1 ...Loop through all tools on unit 1 loa
 **Parameters**
 
 ```{.text .console-output}
-UNIT  = #(int) Optional if only one unit fitted to printer
+UNIT  = #(int)|ALL Optional if only one unit fitted to printer
 LOOP  = #(int) Test loops (default 10)
 GRIP  = [0|1]  Force filament gripping after selection where optional
 HOME  = [0|1]  Randomized homing
@@ -1472,7 +1502,8 @@ MMU_TEST_TRACKING DIRECTION=-1 STEP=1 ...Test tracking in the retract direction 
 ```{.text .console-output}
 MSG   = _text_ Lines (separated by \n) shown after the reason, replacing the default resume hint
 ABORT = [0|1] Add an ABORT (CANCEL_PRINT) button
-RESET = [0|1] Clear MSG and ABORT (applied before them)
+BUTTONS = _text_ Extra buttons, comma separated: Label|GCODE|style (primary, warning, error...)
+RESET = [0|1] Clear MSG, ABORT and BUTTONS (applied before them)
 (no parameters to report current settings)
 ```
 

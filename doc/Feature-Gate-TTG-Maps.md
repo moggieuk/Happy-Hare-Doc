@@ -67,7 +67,9 @@ Gates / Filaments:
 If you've enabled [Spoolman](Feature-Spoolman.md), the same command gains an
 `Id:` field and everything else about it works identically - it's the same
 command and the same map either way, just with one extra column. See that
-page for the Spoolman-specific console format and sync behavior.
+page for the Spoolman-specific console format and sync behavior. The one
+exception is `spoolman_support: pull`, where Spoolman owns the map and
+`MMU_GATE_MAP` can only change a gate's status and speed override.
 
 !!! tip
     The initial map (and the defaults `MMU_GATE_MAP RESET=1` restores) come
@@ -231,7 +233,7 @@ and Mainsail/Fluidd both have a TTG editor:
 </table>
 
 !!! tip
-    The default TTG map (and EndlessSpool groups) can also be preset in
+    The default TTG map (and manual EndlessSpool groups) can also be preset in
     `mmu.cfg`'s `default_ttg_map`/`default_endless_spool_groups` -
     restored by `MMU_TTG_MAP RESET=1`/`MMU_ENDLESS_SPOOL RESET=1`
     respectively. See [Feature: EndlessSpool &
@@ -266,9 +268,10 @@ Print start/end (\_MMU_SOFTWARE)** in menuconfig):
   ID directly.
 
 If more than one gate matches, Happy Hare uses the last match found and logs
-a warning rather than guessing - it does not create an EndlessSpool group
-automatically, so if you want gate 3 and gate 7's matching PLA to act as one
-EndlessSpool pair, set that group up yourself.
+a warning. Tool automapping does not itself create an EndlessSpool group.
+To make matching spools back each other up, assign a group manually or enable
+[automatic EndlessSpool grouping](Feature-Endless-Spool-Runout.md#automatic-groups-from-the-gate-map)
+with `endless_spool_auto_groups: 1`.
 
 You can also trigger a single tool's automap by hand, after the slicer tool
 map is loaded:

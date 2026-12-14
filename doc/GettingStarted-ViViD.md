@@ -168,7 +168,7 @@ Spoolman spool from an unknown NFC/RFID tag?**
 **Select spoolman spool manager support** defaults to `Off` regardless of MMU
 type - ViViD's built-in NFC readers don't change that default, they just make
 the feature genuinely worth turning on. **Auto-create** itself needs deep NFC
-reads enabled and **Push** or **Pull** selected above it, not just
+reads enabled and **Push** (recommended) or **Pull** selected above it, not just
 `Read-only` - creating a spool record is itself a write back to Spoolman, so
 a mode that only reads isn't enough. With both set, scanning a tag Spoolman
 has never seen creates a new spool record from the tag's own metadata

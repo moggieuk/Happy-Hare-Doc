@@ -124,8 +124,8 @@ controls, migration of saved state, and checks after changing the unit list.
 
 !!! note "Notes"
     * `menuconfig` will never overwrite your existing configuration outright - it's copied
-      to a timestamped backup directory before changes are applied (e.g.
-      `mmu.old-20260807-102329`).
+      to a timestamped directory under `~/printer_data/config/HH-backups/` before
+      changes are applied (e.g. `mmu.old-20260807-102329`).
     * `./install.sh`, with or without `-i`, always checks GitHub first and updates Happy
       Hare to the latest version of the branch you are on. To prevent this, launch
       `./install.sh` with the `-z` flag to skip the update check.
@@ -150,9 +150,20 @@ controls, migration of saved state, and checks after changing the unit list.
 ## Recovering Configuration from a Backup
 
 Every normal install preserves the existing `mmu` configuration directory as a
-timestamped backup alongside it. If a configuration change goes wrong, run the
-installer with `--prev` (or its short form, `-p`) to choose which saved state to
-restore:
+timestamped backup under `~/printer_data/config/HH-backups/`, for example
+`HH-backups/mmu.old-20260831-115007/`. Backups of `printer.cfg` and
+`moonraker.conf` also go in this directory when those files are updated. If you
+use a different Klipper configuration directory, `HH-backups` lives there instead.
+
+Installation also moves legacy `mmu.old-*`, `printer.cfg.old-*` and
+`moonraker.conf.old-*` backups from the main configuration directory into
+`HH-backups`. Existing destinations are preserved by adding a numeric suffix
+when names collide. This check runs on each install; normally the first install
+moves the old backups and later runs have nothing left to move. Recovery accepts
+MMU backups in either location.
+
+If a configuration change goes wrong, run the installer with `--prev` (or its
+short form, `-p`) to choose which saved state to restore:
 
 ```{.text .console-command}
 ./install.sh -i --prev
@@ -170,10 +181,17 @@ The current `mmu` directory is listed first when it contains a saved
 `.mmu_config`; timestamped backups then appear from newest to oldest. Choose a
 number to restore that directory and continue through the normal installation.
 If you select a timestamped backup, the installer first preserves your current
-`mmu` directory as another timestamped backup, then restores the selected
-directory and recovers its `.mmu_config` files into the Happy Hare checkout.
-This means the configuration you are replacing remains available if you need to
+`mmu` directory as another timestamped backup in `HH-backups`, then restores the
+selected directory and recovers its `.mmu_config` files into the Happy Hare
+checkout. The configuration you are replacing remains available if you need to
 return to it.
+
+For multi-unit setups, this includes the shared `.mmu_config` and each
+`.mmu_config_<name>` file, together with all units' generated configuration and
+any saved-state files inside `mmu`. A variables file stored outside `mmu` needs
+its own backup and restore; see [Backups and saved state](GettingStarted-Multi-Unit.md#backups-and-saved-state).
+These recovery options restore the MMU directory, not the separate `printer.cfg`
+or `moonraker.conf` backups.
 
 Use `-i` with `--prev` when you want to review or adjust the recovered settings
 in `menuconfig`, as shown above. Without `-i`, the installer applies the recovered

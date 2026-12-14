@@ -177,8 +177,8 @@ first installation. When the configuration has no unresolved errors, press
 
 You do not need to make a manual copy before running `install.sh`. Every normal
 install or configuration update preserves the existing `mmu` directory as a
-timestamped sibling such as `mmu.old-20260831-115007` before writing the new
-one.
+timestamped directory such as `HH-backups/mmu.old-20260831-115007` under
+`~/printer_data/config/` before writing the new one.
 
 To inspect the available backups and recover one, run:
 
@@ -197,14 +197,18 @@ for the complete recovery workflow.
 ### Returning to a preserved v3 installation
 
 If this MMX was upgraded from v3, the upgrade preserves the original directory
-as `mmu.V3`. To remove v4 cleanly and return to that saved installation:
+as `HH-backups/mmu.V3`. To remove v4 cleanly and return to that saved installation:
 
 ```bash
 cd ~/Happy-Hare
 ./install.sh -d
-cp -a ~/printer_data/config/mmu.V3 ~/printer_data/config/mmu
+cp -a ~/printer_data/config/HH-backups/mmu.V3 ~/printer_data/config/mmu
 ./install.sh -b v3
 ```
+
+If the upgrade used an older installer, the saved directory may still be
+`~/printer_data/config/mmu.V3`; use that source path instead. Legacy `mmu.V3`
+directories are not moved by the timestamped-backup migration.
 
 The uninstall step backs up the active v4 configuration, removes its installed
 modules and configuration, and leaves `mmu.V3` untouched. Copying rather than

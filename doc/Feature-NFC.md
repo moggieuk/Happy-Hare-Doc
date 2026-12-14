@@ -40,6 +40,17 @@ A read can be shallow or deep:
   Spoolman has never seen before. A tag in a format Happy Hare doesn't
   recognize still yields its UID; it just won't have parsed metadata.
 
+With Spoolman 0.27 or later, tag UIDs are stored as Spoolman's own native
+tags rather than in an extra field (see
+[Where tag UIDs are stored](Feature-Spoolman.md#where-tag-uids-are-stored)).
+Each scan is then sent to Spoolman as a tag scan, so it also appears live in
+Spoolman's UI, against a reader named `Happy Hare <hostname> gate <n>` for a
+per-gate reader or `Happy Hare <hostname> MMU` for a shared one. If
+Spoolman can't be asked, Happy Hare falls back to its cached copy of the
+tag-to-spool mapping. Spoolman can also link a tag to a filament rather than
+a spool - see
+[Tags linked to a filament](#tags-linked-to-a-filament-in-spoolman).
+
 ## Hardware Setup
 
 Examples below use the default unit name `unit0`. Substitute your configured
@@ -304,6 +315,55 @@ gate 0:  enabled=1 active=1 alive=1 tag=E2003412
 gate 1:  enabled=1 active=0 alive=1 tag=none
 ```
 
+### Checking PN532 receiver gain
+
+Use `GAIN=1` to compare a PN532 reader's live receiver gain with its configured
+`rx_gain`. It queries the hardware without initializing the reader, scanning a
+tag, releasing a target, or changing the gain:
+
+```text
+MMU_NFC GATE=2 GAIN=1
+MMU_NFC UNIT=unit0 SHARED=1 GAIN=1
+MMU_NFC GATES=0,2 GAIN=1
+```
+
+`GATE` and `GATES` use global gate numbers. For a shared reader, `UNIT` selects
+its unit when more than one unit qualifies. The reader must be enabled and
+initialized, and this query is supported only on PN532 readers. If the reader
+reports an active transaction or presence probe, wait until it is idle and retry.
+The query does not interrupt that operation or automatically reinitialize a reader
+that fails to respond.
+
+For a reader configured with `rx_gain: 23`, an example result is:
+
+```{.text .console-output}
+NFC: unit0 gate 2 [unit0_nfc2]: CIU_RFCfg=0x39 | actual_rx_gain=23 dB | configured_rx_gain=23 dB
+```
+
+`CIU_RFCfg` is the raw register value; `actual_rx_gain` is the measured receiver
+gain, and `configured_rx_gain` is the startup setting. An unrecognized hardware
+code is reported as `unknown`, not replaced with the configured value.
+`configured_rx_gain=0 (chip default)` means no startup gain override was requested;
+it does not mean the measured gain is zero or reset a previously retained setting.
+`GAIN=1` is a query flag, not a new gain value.
+
+To check that the configured gain survives a tag read, use a readable tag and
+compare these two queries:
+
+```text
+MMU_NFC GATE=2 INIT=1
+MMU_NFC GATE=2 GAIN=1
+MMU_NFC GATE=2 READ=1
+MMU_NFC GATE=2 GAIN=1
+```
+
+For `rx_gain: 23`, both queries should report `actual_rx_gain=23 dB`. Supported
+nonzero PN532 settings are 18, 23, 33, 38, 43 and 48 dB. Gain affects receiver
+sensitivity, not transmitter power; a higher setting does not guarantee a better
+read at every tag position.
+
+### Scanning a parked gate
+
 `MMU_NFC_SCAN` re-reads the tag on a gate that's already parked - useful if
 you swapped the spool without unloading/reloading, or a reader missed the
 tag the first time. It jogs the filament within
@@ -466,14 +526,54 @@ of just failing to resolve:
 1. `nfc_deep_read: 1` on the unit (default) - auto-create needs the parsed
    tag data, not just a UID.
 2. `spoolman_nfc_auto_create: 1` in `mmu.cfg`.
-3. `spoolman_support: push` or `pull` in `mmu.cfg` - `off`/`readonly` never
-   write to Spoolman, so auto-create is suppressed regardless of this
-   setting in those modes.
+3. `spoolman_support: push` (recommended) or `pull` in `mmu.cfg` -
+   `off`/`readonly` never create spools in Spoolman, so auto-create is
+   suppressed regardless of this setting in those modes.
 
 With all three set, scanning a brand-new tag that carries recognizable
 filament data (see [Concept](#concept)) creates the spool in Spoolman and
 registers the tag against it in the same step - the next scan of that same
 tag resolves normally.
+
+When the resulting gate-map callback reports a newly created spool, Happy
+Hare emits the [`spool_created` macro
+event](Macro-State-Change-Hooks.md#reacting-to-a-newly-created-spool), with
+`SPOOLID` and `GATE`. For a shared reader using `NEXT_SPOOLID`, `GATE=-1`
+because assignment is still pending. Use `user_mmu_event_extension` to
+react to the new spool, for example to offer calibration; resolving an
+already known spool does not emit this event.
+
+### Tags linked to a filament in Spoolman
+
+With native tags (Spoolman 0.27 or later), a tag can be linked to a
+*filament* in Spoolman instead of a specific spool - for example a tag that
+identifies a product rather than one physical spool. Scanning such a tag
+can't pick a spool by itself:
+
+- **With auto-create enabled** (the three conditions in
+  [Auto-creating spools from unknown tags](#auto-creating-spools-from-unknown-tags)),
+  Happy Hare creates a new spool of that filament and moves the tag from the
+  filament to the new spool. The tag doesn't need to carry filament data -
+  Spoolman's filament record supplies it. If the spool can't be created, the
+  tag is linked back to the filament.
+- **Otherwise**, the scan doesn't resolve, and a warning names the
+  filament:
+
+    ```{.text .console-output}
+    Warning: tag 04A1B2C3D4E5F6 is assigned to filament "PLA Matte Black" (id 7) in Spoolman. Link it to a spool, or enable spoolman_nfc_auto_create to create one
+    ```
+
+    Link the tag to the right spool in Spoolman (or unlink it from the
+    filament and use [`MMU_SPOOLMAN_TAG`](Feature-Spoolman.md#mmu_spoolman_tag-registering-a-tag-uid)),
+    then scan it again.
+
+### Tags unlinked in Spoolman
+
+Unlinking a native tag from a spool in Spoolman's UI is respected: the next
+scan of that tag finds it no longer linked, and Happy Hare forgets it. If the
+`RFID` extra field is still kept as a mirror, the UID is removed from it too,
+so it isn't linked straight back from the old copy. The tag then behaves
+like any unregistered tag.
 
 ### Registering an unresolved tag after the fact
 
@@ -608,6 +708,13 @@ both off by default so a stock setup pays no extra reader I/O:
   Expected after re-tagging a spool or fixing a mistyped UID; worth
   double-checking the spool IDs named in the message if it appears
   unexpectedly.
+- **"Warning: tag ... is assigned to filament ... in Spoolman"** - the tag
+  is linked to a filament, not a spool; see
+  [Tags linked to a filament](#tags-linked-to-a-filament-in-spoolman).
+- **A scan logs "tag ... migrated to a native Spoolman tag on spool N"** -
+  informational: the tag was only in the legacy `RFID` extra field and has
+  now been linked natively. See
+  [Where tag UIDs are stored](Feature-Spoolman.md#where-tag-uids-are-stored).
 - **A per-gate reader occasionally picks up a neighboring gate's spool** -
   see [Noisy neighbors](#noisy-neighbors) under Tuning; turn on
   `nfc_neighbor_check` (and, if that alone isn't enough,

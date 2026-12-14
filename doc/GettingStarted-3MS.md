@@ -189,11 +189,12 @@ spool manager support**:
 This is one small example of the many software-side options living under
 **Global software options** — most of them, like this one, default to off and are
 entirely optional. If you run a [Spoolman](https://github.com/Donkie/Spoolman)
-instance and want Happy Hare to control filament details (material, color,
-temperatures) for each gate and save them in Spoolman, select **Push**
-as shown here. The help table on screen lays out exactly what each of the four
-modes does — off, read-only, push, and pull — so you can pick the one that
-matches how you actually use Spoolman.
+instance, select **Push** as shown here: Happy Hare fetches each gate's filament
+details (material, color, temperatures) from Spoolman and records there which
+spool is in which gate. If you don't run Spoolman, leave it at **Off**. The help
+table on screen lays out exactly what each of the four modes does — off,
+read-only, push, and pull. Read-only and pull are for narrower cases; see
+[Spoolman](Feature-Spoolman.md) before choosing either.
 
 Notice the row now reads `(Push) (NOT DEFAULT)` — menuconfig always flags a
 value that differs from its default this way, which makes it easy to spot your
