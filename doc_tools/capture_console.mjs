@@ -321,13 +321,26 @@ Object.assign(recipes, {
     await tall(s)
     await s.b.move(5, 5)
     await s.shotOf('step-cut.png', FIRST_CARD, 0)
-    await s.shotOf('step-trace.png', '.card:has(#trace)', 6)
-    await s.b.eval(`(() => { const p = document.querySelector('aside:has(.object-choice)'); p.querySelector('.object-value').value = '80'; p.querySelector('.object-apply').click() })()`)
+    await s.panel('#runtime-parameters', true)
+    await s.b.eval(`(() => { const set = (id, value, event) => { const e = document.querySelector(id); e.value = value; e.dispatchEvent(new Event(event, { bubbles: true })) }
+      const menu = document.querySelector('#parameter')
+      set('#parameter', [...menu.options].find(o => o.textContent.trim() === 'toolhead_extruder_to_nozzle').value, 'change')
+      set('#value', '80', 'input') })()`)
+    await sleep(300)
+    await s.b.click('#apply')
     await sleep(4000)
     await s.b.click('#live')
     await sleep(1500)
-    await s.shotOf('config-edit.png', '.card:has(#trace)', 6)
-    await s.shotOf('toolhead-config.png', 'aside:has(.object-choice)', 6)
+    // the config step's variables are in its telemetry details
+    await s.b.click('#show-internal')
+    await s.b.move(5, 5)
+    await sleep(800)
+    await s.b.eval(`(() => { const d = [...document.querySelectorAll('#trace .trace-event details')].at(-1); d.open = true
+      const list = document.querySelector('#trace'); list.scrollTop = list.scrollHeight })()`)
+    await tall(s)
+    await s.shotOf('config-edit.png', '[data-panel="trace"]', 6)
+    await s.b.click('#show-internal')
+    await s.panel('#runtime-parameters', false)
     await normal(s)
   } },
 
