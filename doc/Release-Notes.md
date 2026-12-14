@@ -295,12 +295,59 @@ and the [development-only comparison](https://github.com/moggieuk/Happy-Hare/com
 - Remove obsolete kconfiglib change markers and set the application version to 4.2.0. ([#1411](https://github.com/moggieuk/Happy-Hare/pull/1411), [#1423](https://github.com/moggieuk/Happy-Hare/pull/1423))
 - Synchronize main into development; these merges add no separate user-facing feature. ([#1377](https://github.com/moggieuk/Happy-Hare/pull/1377), [#1378](https://github.com/moggieuk/Happy-Hare/pull/1378), [#1399](https://github.com/moggieuk/Happy-Hare/pull/1399))
 
-## Development
+## Development branch
 
-- Store installer configuration backups in `HH-backups` under the Klipper configuration directory and move legacy timestamped backups there during installation. [Backup recovery](GettingStarted-Installer-Configurator.md#recovering-configuration-from-a-backup) accepts both locations and preserves multi-unit configurations together. ([#1652](https://github.com/moggieuk/Happy-Hare/pull/1652))
+### v4.3.0 (beta)
 
-- Add the PN532 [`MMU_NFC GAIN=1` diagnostic](Feature-NFC.md#checking-pn532-receiver-gain) to compare live receiver gain with `rx_gain`. Preserve configured gain across tag activation and reject overlapping reader transactions. ([#1642](https://github.com/moggieuk/Happy-Hare/pull/1642))
+Happy Hare v4.3.0 is available for testing on the `development` branch. The
+headline addition is **Happy-Hare-Console**, an interactive browser interface
+for controlling your MMU, watching it work and replaying recorded toolchanges.
 
+These notes cover changes since v4.2.0 through `0325d762` (December 14, 2026),
+including fixes merged from `main` during development. See the
+[full comparison](https://github.com/moggieuk/Happy-Hare/compare/v4.2.0...0325d762643265bb233e77a84f3e161d62db3c24).
+
+#### Happy-Hare-Console
+
+The new [Happy Hare Console](Happy-Hare-Console.md) is a separate application,
+installed beside Mainsail or Fluidd and connected through Moonraker. It brings
+MMU operation, configuration and diagnosis together in one interface:
+
+- **Watch the filament path:** see every unit, spool, selector, gear, sensor,
+  buffer, cutter and extruder, drawn from your machine's configuration. Follow
+  filament movement, cut fragments, residual filament and purging, with live
+  gate colors, bypass state, temperature and humidity.
+- **Replay and share a toolchange:** follow live telemetry, pause, step through
+  individual moves, scrub the timeline or open a saved recording without a
+  printer. A movement trace explains each step; a toolhead view shows parking,
+  cutting and purge paths alongside their heights and configured positions.
+- **Operate the MMU:** select, load, unload, preload, eject and check gates
+  from spool menus; use NFC and TD-1 controls; respond to macro prompts and
+  pause dialogs; or send commands from the built-in command window.
+- **Manage tools and spools:** edit tool-to-gate mappings and EndlessSpool
+  groups visually, browse and filter the Spoolman library, and drag spools
+  onto gates to assign their filament information.
+- **Tune and diagnose:** inspect or toggle sensors, edit runtime parameters
+  and macro variables, and click dimensions or toolhead positions to find
+  their settings. Runtime edits are temporary; save successful values in
+  your configuration.
+- **Make the display your own:** arrange panels, choose scene and playback
+  settings, and retain preferences across sessions. Try the same interface
+  against the simulator, including switching profiles or uploading your
+  configuration.
+
+See [installation instructions](Happy-Hare-Console.md#installing-it-on-your-printer).
+The Console has its own [repository and releases](https://github.com/moggieuk/Happy-Hare-Console):
+its installer downloads a built release, creates an nginx site and registers
+Moonraker updates. Enable telemetry for motion animation; live status and saved
+recording playback also work without it.
+
+#### Upgrade notes
+
+- Re-run the Happy Hare installer after updating to `development`, then restart
+  Klipper and Moonraker. Motion recording requires the `[mmu_telemetry]`
+  Moonraker component and Moonraker v0.9.0 or later. Install the Console
+  separately using the instructions above.
 - **Custom macro compatibility:** Rename the cut-fragment status field from
   `filament_remaining` to `filament_cut_fragment`. Update
   `printer.mmu.filament_remaining` to `printer.mmu.filament_cut_fragment` and
@@ -315,12 +362,163 @@ and the [development-only comparison](https://github.com/moggieuk/Happy-Hare/com
   remains available for existing UIs.
   ([#1510](https://github.com/moggieuk/Happy-Hare/pull/1510))
 
+- Store installer configuration backups in `HH-backups` under the Klipper configuration directory and move legacy timestamped backups there during installation. [Backup recovery](GettingStarted-Installer-Configurator.md#recovering-configuration-from-a-backup) accepts both locations and preserves multi-unit configurations together. ([#1652](https://github.com/moggieuk/Happy-Hare/pull/1652))
+
+- **MMU servo cutter:** `variable_blade_pos` replaces `variable_feed_length`.
+  The blade position is measured from the gate homing endstop, positive toward
+  the toolhead, rather than from the parked filament. Review this distance
+  when upgrading. The installer converts the old value when the first unit's
+  gate parking distance is available; otherwise it warns you to check the new
+  setting. The cutter now homes before positioning and compensates for
+  encoder overshoot. Custom sequences can use `_MMU_STEP_LOAD_GATE TARGET=...`
+  to position relative to that endstop. ([#1625](https://github.com/moggieuk/Happy-Hare/pull/1625))
+- **TD-1 commands:** use `MMU_TD1 OFFPATH=1` for the off-path scanner; this
+  replaces `SHARED=1`. A scanner shared in the Bowden path is still addressed
+  by its gate. ([#1663](https://github.com/moggieuk/Happy-Hare/pull/1663))
+
+#### Motion telemetry and live status
+
+- Add [motion telemetry](Feature-Telemetry.md): Happy Hare records what the MMU does and a Moonraker component (`[mmu_telemetry]`, Moonraker v0.9.0 or later) relays and records it. Control recording with [`MMU_TELEMETRY`](Reference-Commands.md#mmu_telemetry) `MODE=off|on|toolchange` or the `default_telemetry_mode` option (default `off`), and read it as `printer.mmu.telemetry_mode`. Adds the `homing` and `config_changes` status keys and records the servo cutter at the MMU. Re-run the installer and restart Klipper and Moonraker when upgrading. The `log_level` 4 (developer) level is removed: a saved `4` still loads and logs as trace. ([#1480](https://github.com/moggieuk/Happy-Hare/pull/1480))
+
+- Record filament position, translucent filament colors, bypass ownership and
+  filament, shared NFC tags, TD-1 scanners and measured colors, extruder heater
+  targets, and changes to gate maps and runtime configuration. Include servo
+  cutter variables and Blobifier's brush, shaker and working heights for replay.
+  ([#1572](https://github.com/moggieuk/Happy-Hare/pull/1572), [#1605](https://github.com/moggieuk/Happy-Hare/pull/1605), [#1624](https://github.com/moggieuk/Happy-Hare/pull/1624), [#1626](https://github.com/moggieuk/Happy-Hare/pull/1626), [#1630](https://github.com/moggieuk/Happy-Hare/pull/1630), [#1648](https://github.com/moggieuk/Happy-Hare/pull/1648), [#1650](https://github.com/moggieuk/Happy-Hare/pull/1650), [#1651](https://github.com/moggieuk/Happy-Hare/pull/1651), [#1656](https://github.com/moggieuk/Happy-Hare/pull/1656))
+- Capture toolhead paths during MMU commands, including combined travel and
+  extrusion moves and toolhead acceleration. Record state changes even when
+  no subsequent motion event occurs, reduce recording overhead and mark batches
+  truncated by the recording limit. Correct the recording filename shown in
+  `MMU_TELEMETRY` help. ([#1560](https://github.com/moggieuk/Happy-Hare/pull/1560), [#1620](https://github.com/moggieuk/Happy-Hare/pull/1620), [#1643](https://github.com/moggieuk/Happy-Hare/pull/1643), [#1644](https://github.com/moggieuk/Happy-Hare/pull/1644), [#1645](https://github.com/moggieuk/Happy-Hare/pull/1645), [#1647](https://github.com/moggieuk/Happy-Hare/pull/1647))
+- Expose `filament_position_live` while motion is underway, including unsynced
+  extruder moves, and retain it between MMU commands. Report drive sync mode,
+  paused-extruder heater shutdown and idle-timeout timing; only publish the
+  idle-timeout deadline while paused. Round reported filament lengths to two
+  decimal places. ([#1583](https://github.com/moggieuk/Happy-Hare/pull/1583), [#1585](https://github.com/moggieuk/Happy-Hare/pull/1585), [#1593](https://github.com/moggieuk/Happy-Hare/pull/1593), [#1599](https://github.com/moggieuk/Happy-Hare/pull/1599), [#1601](https://github.com/moggieuk/Happy-Hare/pull/1601), [#1610](https://github.com/moggieuk/Happy-Hare/pull/1610), [#1613](https://github.com/moggieuk/Happy-Hare/pull/1613), [#1617](https://github.com/moggieuk/Happy-Hare/pull/1617), [#1622](https://github.com/moggieuk/Happy-Hare/pull/1622))
+
+#### Spool management, NFC and TD-1
+
 - Add opt-in [automatic EndlessSpool groups](Feature-Endless-Spool-Runout.md#automatic-groups-from-the-gate-map) with `endless_spool_auto_groups` (default `0`). Gates with matching material and RGB color back each other up, following gate-map, Spoolman and NFC updates. Empty gates retain their matching replacements; refilled gates without metadata stay separate. Manual `GROUPS=` assignments are rejected while enabled. ([#1511](https://github.com/moggieuk/Happy-Hare/pull/1511))
 
 - Add the [`spool_created` macro event](Macro-State-Change-Hooks.md#reacting-to-a-newly-created-spool) when a scanned tag creates a Spoolman spool, with `SPOOLID` and `GATE` (`-1` for a shared reader awaiting assignment). Handle it through `user_mmu_event_extension`; known-spool lookups do not emit it. ([#1504](https://github.com/moggieuk/Happy-Hare/pull/1504))
 
-- Add [motion telemetry](Feature-Telemetry.md): Happy Hare records what the MMU does and a Moonraker component (`[mmu_telemetry]`, Moonraker v0.9.0 or later) relays and records it. Control recording with [`MMU_TELEMETRY`](Reference-Commands.md#mmu_telemetry) `MODE=off|on|toolchange` or the `default_telemetry_mode` option (default `off`), and read it as `printer.mmu.telemetry_mode`. Adds the `homing` and `config_changes` status keys and records the servo cutter at the MMU. Re-run the installer and restart Klipper and Moonraker when upgrading. The `log_level` 4 (developer) level is removed: a saved `4` still loads and logs as trace. ([#1480](https://github.com/moggieuk/Happy-Hare/pull/1480))
+- Support Spoolman 0.27's native NFC/RFID tags, automatically migrating legacy
+  `RFID` extra-field associations. Provide explicit migration and dry-run
+  commands through `MMU_SPOOLMAN_TAG`, including migration back to extra fields.
+  See [Spoolman tag storage](Feature-Spoolman.md#where-tag-uids-are-stored).
+  ([#1536](https://github.com/moggieuk/Happy-Hare/pull/1536))
+- Fill scanned filament details from SpoolmanDB for every brand, correct NDEF
+  tag reads and TigerTag registry subscription handling, and reset the RC522
+  field before selecting a tag. ([#1505](https://github.com/moggieuk/Happy-Hare/pull/1505), [#1562](https://github.com/moggieuk/Happy-Hare/pull/1562), [#1563](https://github.com/moggieuk/Happy-Hare/pull/1563), [#1604](https://github.com/moggieuk/Happy-Hare/pull/1604))
+- Add the PN532 [`MMU_NFC GAIN=1` diagnostic](Feature-NFC.md#checking-pn532-receiver-gain) to compare live receiver gain with `rx_gain`. Preserve configured gain across tag activation and reject overlapping reader transactions. ([#1642](https://github.com/moggieuk/Happy-Hare/pull/1642))
 
-- Add the [Happy Hare Console](Happy-Hare-Console.md), a browser app that animates the MMU live or from a saved telemetry recording, a separate project ([Happy-Hare-Console](https://github.com/moggieuk/Happy-Hare-Console)) with its own installer (an nginx site beside Mainsail or Fluidd, plus a Moonraker update manager entry), see [Installing it on your printer](Happy-Hare-Console.md#installing-it-on-your-printer). The [simulator](Dev-Simulator.md#the-happy-hare-console-in-the-simulator) serves it from a checkout beside Happy Hare. ([#1531](https://github.com/moggieuk/Happy-Hare/pull/1531))
+- Publish a shared NFC reader's held tag and discard timing. Publish the complete
+  staged off-path TD-1 measurement as `pending_td1`, and let `MMU_TD1 READ=1`
+  report a scanner's current reading. See [TD-1](Feature-TD1.md).
+  ([#1650](https://github.com/moggieuk/Happy-Hare/pull/1650), [#1663](https://github.com/moggieuk/Happy-Hare/pull/1663))
+- Handle multicolor Spoolman spools, initialize the filament lookup service
+  correctly, and report nonexistent spool IDs without sending an invalid gate
+  map. Clear the old gate when its spool moves to another gate. Recommend
+  `off` or `push` mode in the installer, with cautions for `readonly` and `pull`.
+  ([#1575](https://github.com/moggieuk/Happy-Hare/pull/1575), [#1632](https://github.com/moggieuk/Happy-Hare/pull/1632), [#1635](https://github.com/moggieuk/Happy-Hare/pull/1635), [#1636](https://github.com/moggieuk/Happy-Hare/pull/1636), [#1659](https://github.com/moggieuk/Happy-Hare/pull/1659))
+- Preserve assigned filament metadata after a failed pickup and for unknown
+  gates in `lane_data`; publish cleared attributes and refreshed RGB colors
+  when a gate becomes empty. Bulk `MMU_TTG_MAP MAP=` changes now update the
+  selected tool and slicer colors consistently with individual remaps.
+  ([#1509](https://github.com/moggieuk/Happy-Hare/pull/1509), [#1533](https://github.com/moggieuk/Happy-Hare/pull/1533), [#1540](https://github.com/moggieuk/Happy-Hare/pull/1540), [#1590](https://github.com/moggieuk/Happy-Hare/pull/1590), [#1640](https://github.com/moggieuk/Happy-Hare/pull/1640))
+
+#### Filament handling, purging and recovery
+
+- Support OrcaSlicer color-mixing metadata: remove virtual mixed slots from
+  filament metadata and purge-volume tables so they do not cause false
+  "too many extruders" errors. Physical tools remain the tools used by the MMU.
+  ([#1611](https://github.com/moggieuk/Happy-Hare/pull/1611))
+- Make the simple purge macro independent of the `M221` extrusion multiplier
+  and restore that multiplier afterward. Add `variable_extra_purge_length`
+  for a fixed extra filament length beyond the calculated purge volume.
+  Purge residual filament and cut fragments on extruder-only and bypass loads,
+  and purge on load even when no tool is mapped to the gate.
+  ([#1574](https://github.com/moggieuk/Happy-Hare/pull/1574), [#1654](https://github.com/moggieuk/Happy-Hare/pull/1654), [#1672](https://github.com/moggieuk/Happy-Hare/pull/1672))
+- Update residual filament color and material after purging; leave unknown
+  residual color empty so UIs can show their default gray.
+  ([#1623](https://github.com/moggieuk/Happy-Hare/pull/1623), [#1639](https://github.com/moggieuk/Happy-Hare/pull/1639))
+- Clamp toolhead cutter safety margins to axis limits, and release MMU gear
+  tension after a cut before the extruder gears.
+  ([#1553](https://github.com/moggieuk/Happy-Hare/pull/1553), [#1670](https://github.com/moggieuk/Happy-Hare/pull/1670))
+- Correct Bowden-length scaling after gear rotation-distance calibration and
+  avoid changing a shared Bowden length for per-gate rotation distances. Base
+  reported sync-feedback flow rate on calibrated gear rotation distance.
+  ([#1555](https://github.com/moggieuk/Happy-Hare/pull/1555), [#1559](https://github.com/moggieuk/Happy-Hare/pull/1559))
+- Restore bypass selection after restart when it has no selector position;
+  avoid releasing and gripping again when selecting the current gate. Report
+  linear-servo selector grip, and avoid shutdown when a noncritical selector
+  MCU disconnects. ([#1521](https://github.com/moggieuk/Happy-Hare/pull/1521), [#1528](https://github.com/moggieuk/Happy-Hare/pull/1528), [#1529](https://github.com/moggieuk/Happy-Hare/pull/1529), [#1556](https://github.com/moggieuk/Happy-Hare/pull/1556))
+- Recover a forward-preloaded, parked gate as unloaded. Ignore sync-feedback
+  switch events before Klipper connects, and warn about shared gate endstops
+  only for units that use them. ([#1535](https://github.com/moggieuk/Happy-Hare/pull/1535), [#1573](https://github.com/moggieuk/Happy-Hare/pull/1573), [#1660](https://github.com/moggieuk/Happy-Hare/pull/1660))
+- Correct eSpooler pin numbering on later units; make `MMU_ESPOOLER ALLOFF=1`
+  stop every unit, and reject `BURST=1` without an `OPERATION`.
+  ([#1497](https://github.com/moggieuk/Happy-Hare/pull/1497), [#1498](https://github.com/moggieuk/Happy-Hare/pull/1498), [#1499](https://github.com/moggieuk/Happy-Hare/pull/1499))
+- Add custom pause-dialog buttons through `MMU_ERROR_DIALOG BUTTONS=`, using
+  comma-separated `Label|GCODE|style` entries. Improve the default explanation
+  for `MMU_PAUSE` without a message, and include directly registered internal
+  commands in `MMU_HELP`. ([#1506](https://github.com/moggieuk/Happy-Hare/pull/1506), [#1653](https://github.com/moggieuk/Happy-Hare/pull/1653), [#1673](https://github.com/moggieuk/Happy-Hare/pull/1673))
+
+#### Drying, hardware and installation
+
+- Configure gear-driven drying rotation with `heater_rotate_distance` and
+  `heater_rotate_speed`, including background rotation while printing where
+  supported. Expose the current drying cycle and rotation state in MMU status.
+  ([#1507](https://github.com/moggieuk/Happy-Hare/pull/1507), [#1508](https://github.com/moggieuk/Happy-Hare/pull/1508))
+- Add analog encoder input, using `analog_pin`, `analog_high` and `analog_low`
+  to count threshold crossings. Host sampling suits coarse motion sensing;
+  it is not a replacement for a fast digital encoder. This feature is included
+  on `development` even though its accidental merge to `main` was reverted.
+  ([#1606](https://github.com/moggieuk/Happy-Hare/pull/1606))
+- Add EMU EMB-C board support and correct normally-open eject-button defaults
+  with or without a PCB. Set Chameleon X5 driver sense resistors to 0.22 ohms.
+  ([#1501](https://github.com/moggieuk/Happy-Hare/pull/1501), [#1608](https://github.com/moggieuk/Happy-Hare/pull/1608), [#1631](https://github.com/moggieuk/Happy-Hare/pull/1631))
+- Support the QIDI Plus4 hub's motion sensor on PB0 and default the buffer-hub
+  encoder to PC3. Correct QIDI Box SPI bus, hall-endstop naming, LED animation
+  settings and stock V1 firmware serial defaults; expose the hall sensor's
+  diameter reading. ([#1554](https://github.com/moggieuk/Happy-Hare/pull/1554), [#1577](https://github.com/moggieuk/Happy-Hare/pull/1577), [#1578](https://github.com/moggieuk/Happy-Hare/pull/1578), [#1580](https://github.com/moggieuk/Happy-Hare/pull/1580), [#1627](https://github.com/moggieuk/Happy-Hare/pull/1627))
+- Choose serial or CANbus separately for each gate's MCU, and import connection
+  types changed by hand. Make serial-device choice names shell-safe, support
+  custom Moonraker service names and correct menuconfig's Apple Terminal
+  background. ([#1493](https://github.com/moggieuk/Happy-Hare/pull/1493), [#1494](https://github.com/moggieuk/Happy-Hare/pull/1494), [#1515](https://github.com/moggieuk/Happy-Hare/pull/1515), [#1519](https://github.com/moggieuk/Happy-Hare/pull/1519), [#1534](https://github.com/moggieuk/Happy-Hare/pull/1534))
+- Restore compatibility with newer Kalico G-code handling, toolheads without
+  support for removing step generators, and both Klipper Cartesian allocator forms.
+  ([#1389](https://github.com/moggieuk/Happy-Hare/pull/1389), [#1551](https://github.com/moggieuk/Happy-Hare/pull/1551), [#1662](https://github.com/moggieuk/Happy-Hare/pull/1662))
+
+#### Simulator and developer tools
+
+- Serve the built Happy-Hare-Console from a sibling checkout, with profile
+  restart and configuration-folder upload. Accept renamed MMU folders, explain
+  older configuration versions, and choose a free port when 7125 is occupied.
+  See [the simulator Console](Dev-Simulator.md#the-happy-hare-console-in-the-simulator).
+  ([#1531](https://github.com/moggieuk/Happy-Hare/pull/1531), [#1564](https://github.com/moggieuk/Happy-Hare/pull/1564), [#1566](https://github.com/moggieuk/Happy-Hare/pull/1566), [#1567](https://github.com/moggieuk/Happy-Hare/pull/1567), [#1569](https://github.com/moggieuk/Happy-Hare/pull/1569), [#1671](https://github.com/moggieuk/Happy-Hare/pull/1671))
+- Stream status and telemetry during commands. Run at real time by default,
+  allow `/pace` control, and reproduce move durations for homing, toolhead
+  travel, cutting and tip forming. Correct live position reporting, clock
+  accounting and idle-timeout behavior outside print jobs.
+  ([#1581](https://github.com/moggieuk/Happy-Hare/pull/1581), [#1582](https://github.com/moggieuk/Happy-Hare/pull/1582), [#1595](https://github.com/moggieuk/Happy-Hare/pull/1595), [#1596](https://github.com/moggieuk/Happy-Hare/pull/1596), [#1597](https://github.com/moggieuk/Happy-Hare/pull/1597), [#1598](https://github.com/moggieuk/Happy-Hare/pull/1598), [#1602](https://github.com/moggieuk/Happy-Hare/pull/1602), [#1612](https://github.com/moggieuk/Happy-Hare/pull/1612), [#1614](https://github.com/moggieuk/Happy-Hare/pull/1614), [#1616](https://github.com/moggieuk/Happy-Hare/pull/1616), [#1618](https://github.com/moggieuk/Happy-Hare/pull/1618), [#1619](https://github.com/moggieuk/Happy-Hare/pull/1619))
+- Provide a fake Spoolman library to browse, RFID-tagged and translucent spools,
+  coverage for every Spoolman mode, and gate assignments retained across web
+  restarts. Seed white, black and translucent variants consistently, and handle
+  gates whose spools have been removed.
+  ([#1628](https://github.com/moggieuk/Happy-Hare/pull/1628), [#1629](https://github.com/moggieuk/Happy-Hare/pull/1629), [#1630](https://github.com/moggieuk/Happy-Hare/pull/1630), [#1633](https://github.com/moggieuk/Happy-Hare/pull/1633), [#1637](https://github.com/moggieuk/Happy-Hare/pull/1637), [#1638](https://github.com/moggieuk/Happy-Hare/pull/1638), [#1668](https://github.com/moggieuk/Happy-Hare/pull/1668))
+- Add a Night Owl profile with NFC, TD-1, heating and humidity sensing. Improve
+  per-gate and off-path TD-1 profiles and in-path measurements; use
+  `_MMU_TEST TD1_READ=1` to inject a measurement. Correct spool-driven entry
+  sensor placement, startup gate states, QIDI Blobifier cutter setup, profile
+  loading and eject parking. ([#1550](https://github.com/moggieuk/Happy-Hare/pull/1550), [#1561](https://github.com/moggieuk/Happy-Hare/pull/1561), [#1592](https://github.com/moggieuk/Happy-Hare/pull/1592), [#1646](https://github.com/moggieuk/Happy-Hare/pull/1646), [#1655](https://github.com/moggieuk/Happy-Hare/pull/1655), [#1657](https://github.com/moggieuk/Happy-Hare/pull/1657), [#1658](https://github.com/moggieuk/Happy-Hare/pull/1658), [#1665](https://github.com/moggieuk/Happy-Hare/pull/1665), [#1666](https://github.com/moggieuk/Happy-Hare/pull/1666), [#1667](https://github.com/moggieuk/Happy-Hare/pull/1667), [#1674](https://github.com/moggieuk/Happy-Hare/pull/1674))
+- Improve terminal resizing, gate-row wrapping and log cursor placement.
+  Make `MMU_SOAKTEST_SELECTOR UNIT=ALL` choose random gates across units while
+  skipping virtual selectors, and expand multi-unit random-gate tests.
+  ([#1523](https://github.com/moggieuk/Happy-Hare/pull/1523), [#1524](https://github.com/moggieuk/Happy-Hare/pull/1524), [#1526](https://github.com/moggieuk/Happy-Hare/pull/1526), [#1564](https://github.com/moggieuk/Happy-Hare/pull/1564), [#1565](https://github.com/moggieuk/Happy-Hare/pull/1565), [#1570](https://github.com/moggieuk/Happy-Hare/pull/1570), [#1594](https://github.com/moggieuk/Happy-Hare/pull/1594))
+- Consolidate NFC, TD-1 and LED timing constants, update test fixtures and
+  analog-encoder test scheduling, add and refine merge-conflict labeling,
+  and update CI actions for Node.js 24. These are maintenance changes without
+  separate printer setup requirements.
 
 ---

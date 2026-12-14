@@ -64,12 +64,14 @@ Two distinctions need particular care when verifying configuration examples:
 
 ## Release notes
 
-Add unreleased changes to a final `## Development` section in
-`doc/Release-Notes.md`, before the closing `---`. Create the section if it
-does not exist; keep released version sections unchanged when adding new
-development entries. When promoting the release to `main`, replace
-`Development` with the new release number, following the existing `vX.Y.Z`
-heading format. Start a new `Development` section for subsequent changes.
+Add unreleased changes to a final `## Development branch` section in
+`doc/Release-Notes.md`, before the closing `---`. Group a beta release under
+`### vX.Y.Z (beta)` and use fourth-level headings for its topics. Identify the
+released baseline and development revision covered; keep released version
+sections unchanged when adding development entries. When promoting the release
+to `main`, move its notes into a `## vX.Y.Z` section, remove the beta label and
+raise its topic headings to level three. Keep a final `Development branch`
+section for subsequent changes.
 
 ## Markdown conventions
 
