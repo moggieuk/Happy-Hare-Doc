@@ -35,6 +35,18 @@ Pair it with [KlipperScreen for Happy Hare](https://github.com/moggieuk/KlipperS
 for dedicated touchscreen control, or drive everything from the native Mainsail
 and Fluidd Happy Hare panel - both are shown above.
 
+For an animated view of your MMU, try the
+[Happy Hare Console](https://github.com/moggieuk/Happy-Hare-Console). It runs
+alongside Mainsail or Fluidd, letting you control the MMU, follow filament movement
+live and replay recorded toolchanges for troubleshooting. See the
+[Console guide](Happy-Hare-Console.md) for installation and a tour of its controls.
+
+<p align="center">
+  <a href="https://github.com/moggieuk/Happy-Hare-Console">
+    <img src="index/happy-hare-console.jpg" alt="Happy Hare Console showing the filament path, spools and MMU controls" width="420">
+  </a>
+</p>
+
 ## What it does
 
 Happy Hare brings the MMU, printer, slicer, spool inventory and user interface
