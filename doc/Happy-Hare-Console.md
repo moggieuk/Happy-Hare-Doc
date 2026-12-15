@@ -7,6 +7,13 @@ toolchange you have just run, or opens a recording someone saved earlier. You ca
 drive the MMU from it: click a spool for a menu of load, unload, select and more, remap tools by dragging,
 assign Spoolman spools to gates, change parameters live and watch where the toolhead goes during a toolchange.
 
+<p align="center">
+  <video controls preload="metadata" poster="../Happy-Hare-Console/launch-video.jpg" width="100%">
+    <source src="Happy-Hare-Console/launch-video.mp4" type="video/mp4">
+    <a href="Happy-Hare-Console/launch-video.mp4">Watch the Happy Hare Console launch video</a>
+  </video>
+</p>
+
 !!! note "Not the simulator's console"
     This is not the terminal that `make console` starts for the [simulator](Dev-Simulator.md),
     although the simulator can serve the Console for you (see
