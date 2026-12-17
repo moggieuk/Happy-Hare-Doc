@@ -128,8 +128,11 @@ shorter than `purge_length_minimum`, the smallest blob it makes. Run directly
 as `BLOBIFIER`, with no toolchange under way, it purges `purge_length_minimum`;
 `BLOBIFIER PURGE_LENGTH=50` purges a set length, and
 [`MMU_TEST_PURGE`](Reference-Commands.md#mmu_test_purge) purges what a real
-toolchange would. The console reports the length and where it came from, for
-example `BLOBIFIER: Purging 83.2mm of filament (Happy Hare purge volume)`.
+toolchange would. The console reports the length and volume in the same form
+as `_MMU_PURGE`, for example `BLOBIFIER: Purging 83.2mm of filament (200.0mm³)`,
+then `BLOBIFIER: Purged ...` once the blobs are done. The first line also notes
+a `purge_length_addition`, an explicit `PURGE_LENGTH`, or a purge raised to
+`purge_length_minimum`.
 
 ### Parking, temperature and synchronization
 
