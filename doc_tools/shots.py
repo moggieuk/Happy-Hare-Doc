@@ -686,6 +686,27 @@ def _feature_nfc(mc, shot):
     shot('shared-reader-config')
 
 
+def _feature_encoder(mc, shot):
+    """
+    For doc/Feature-Encoder.md - an encoder on every gate. Box Turtle has no encoder
+    by default, so enabling one is scene setup; its one-lane-per-gate layout is where
+    per-gate encoders fit.
+    """
+    _additions(mc)
+    mc.select(symbol('MMU_HAS_ENCODER'))
+    mc.toggle()
+    mc.autofit()
+    _hardware_menu(mc, 'Encoder config')
+    mc.select(symbol('MMU_HAS_PER_GATE_ENCODERS'))
+    mc.toggle()
+    mc.autofit()  # the gate menus and clearance just appeared
+    mc.select(symbol('MMU_HAS_PER_GATE_ENCODERS'))
+    shot('per-gate-encoders')
+    mc.enter('Gate 0 encoder')
+    mc.autofit()
+    shot('per-gate-encoder-gate')
+
+
 def _feature_td1(mc, shot):
     """TD-1 assignment and capture policy; no attached USB hardware needed."""
     _additions(mc)
@@ -1115,6 +1136,12 @@ SESSIONS = [
         'scenes': _feature_fan_control,
         'outdir': 'Feature-Fan-Control',
         'seed': 'boxturtle-environment',
+    },
+    {
+        'name': 'feature-encoder',
+        'caption': 'doc/Feature-Encoder.md - per-gate encoder menus',
+        'scenes': _feature_encoder,
+        'outdir': 'Feature-Encoder',
     },
     {
         'name': 'feature-td1',

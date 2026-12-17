@@ -459,6 +459,8 @@ recording playback also work without it.
 - Correct eSpooler pin numbering on later units; make `MMU_ESPOOLER ALLOFF=1`
   stop every unit, and reject `BURST=1` without an `OPERATION`.
   ([#1497](https://github.com/moggieuk/Happy-Hare/pull/1497), [#1498](https://github.com/moggieuk/Happy-Hare/pull/1498), [#1499](https://github.com/moggieuk/Happy-Hare/pull/1499))
+- Keep the loaded gate reported as loaded after `MMU_NFC_SCAN` of another gate.
+  ([#1680](https://github.com/moggieuk/Happy-Hare/pull/1680))
 - Add custom pause-dialog buttons through `MMU_ERROR_DIALOG BUTTONS=`, using
   comma-separated `Label|GCODE|style` entries. Improve the default explanation
   for `MMU_PAUSE` without a message, and include directly registered internal
@@ -475,6 +477,13 @@ recording playback also work without it.
   it is not a replacement for a fast digital encoder. This feature is included
   on `development` even though its accidental merge to `main` was reverted.
   ([#1606](https://github.com/moggieuk/Happy-Hare/pull/1606))
+- Support an encoder on every gate. Enable **Per-gate encoders?** in menuconfig
+  to give each gate its own encoder name, type and pin; each is calibrated
+  separately and `MMU_ENCODER` takes `GATE=` or `ENCODER=`. Set
+  `gate_post_encoder_clearance` to allow another gate to be preloaded or NFC
+  scanned beside a loaded one. See
+  [per-gate encoders](Feature-Encoder.md#per-gate-encoders).
+  ([#1615](https://github.com/moggieuk/Happy-Hare/pull/1615), [#1680](https://github.com/moggieuk/Happy-Hare/pull/1680))
 - Add EMU EMB-C board support and correct normally-open eject-button defaults
   with or without a PCB. Set Chameleon X5 driver sense resistors to 0.22 ohms.
   ([#1501](https://github.com/moggieuk/Happy-Hare/pull/1501), [#1608](https://github.com/moggieuk/Happy-Hare/pull/1608), [#1631](https://github.com/moggieuk/Happy-Hare/pull/1631))
@@ -482,6 +491,10 @@ recording playback also work without it.
   encoder to PC3. Correct QIDI Box SPI bus, hall-endstop naming, LED animation
   settings and stock V1 firmware serial defaults; expose the hall sensor's
   diameter reading. ([#1554](https://github.com/moggieuk/Happy-Hare/pull/1554), [#1577](https://github.com/moggieuk/Happy-Hare/pull/1577), [#1578](https://github.com/moggieuk/Happy-Hare/pull/1578), [#1580](https://github.com/moggieuk/Happy-Hare/pull/1580), [#1627](https://github.com/moggieuk/Happy-Hare/pull/1627))
+- Stop warning that a QIDI Box heater has no heater fan: its two fans are
+  part of the board's own configuration. Rename the encoder types to "Other
+  digital encoder" and "Analog encoder".
+  ([#1680](https://github.com/moggieuk/Happy-Hare/pull/1680))
 - Choose serial or CANbus separately for each gate's MCU, and import connection
   types changed by hand. Make serial-device choice names shell-safe, support
   custom Moonraker service names and correct menuconfig's Apple Terminal

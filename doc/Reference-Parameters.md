@@ -315,6 +315,7 @@ verify) the endstop here.
 | `gate_preload_parking_distance` | `-23` mm | Parking position after a preload homing move |
 | `gate_preload_attempts` | `2` | Attempts made to pick up filament after a preload is issued |
 | `gate_endstop_to_encoder` | *(encoder-equipped only)* | Distance from the gate endstop to where the encoder actually sees filament |
+| `gate_post_encoder_clearance` | `0` mm *(per-gate encoders only)* | Each gate's own path past its encoder before the gates merge. Must cover the homing reach for another gate to be [preloaded beside a loaded one](Feature-Encoder.md#preloading-beside-a-loaded-gate); `0` or less keeps that refused |
 | `gate_load_attempts` | `2` | (servo-equipped Type-A designs) Attempts to grab filament on the initial load |
 | `gate_autoload` | *(entry-sensor-equipped only)* | Automatically load a gate once the entry sensor sees filament |
 | `gate_final_eject_distance` | `20` mm | Extra distance ejected on `MMU_EJECT` to clear the MMU's grip entirely |
