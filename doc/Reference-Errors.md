@@ -245,7 +245,6 @@ Errors inside these macros appear as `Error running {MACRO}: {message}`.
 | `Blobifier configuration is not defined for your printer` or `Blobifier is not correctly installed ...` | Blobifier | `purge_macro` is `BLOBIFIER` but Blobifier isn't installed, so no purging happens. | Re-run `./install.sh -i` and enable Blobifier, or change `purge_macro`. |
 | `Shutdown due to BLOBIFIER: ...` | Blobifier | A Blobifier setting is out of range, and Klipper shuts down at startup. | Correct the setting named, then `FIRMWARE_RESTART`. |
 | `The value 'blobifier' is not valid for SERVO` | Blobifier | The Blobifier servo isn't configured. | Check the Blobifier hardware config (see [Blobifier](Macro-Blobifier.md)). |
-| `BLOBIFIER: No toolmap or PURGE_LENGTH. Using default` | Blobifier | *Message only.* The slicer didn't pass purge volumes, so the default `purge_length` is used. | Pass `PURGE_VOLUMES` to `MMU_START_SETUP`. |
 | `Purge macro '{m}' not found` | any | *Warning.* `purge_macro` names a missing macro, so no purge happened. | Fix `purge_macro`. |
 
 ## Runout, Clog, Tangle and FlowGuard

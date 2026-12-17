@@ -289,6 +289,21 @@ above, any [extra purge for a material change](#extra-purge-on-a-material-change
 [toolhead residual filament](#toolhead-calibration-and-toolhead_ooze_reduction), and any
 filament left behind by a cut tip, not just the matrix on its own.
 
+### Scaling the purge matrix
+
+`purge_volume_multiplier` (in `mmu_parameters.cfg`, or **Purge volume
+multiplier** in the menuconfig **Purging** menu) scales the matrix value
+Happy Hare looks up for each toolchange. It defaults to `1.0` (off):
+
+```ini
+purge_volume_multiplier: 0.8
+```
+
+It applies to any matrix, from the slicer or from `MMU_CALC_PURGE_VOLUMES`,
+and can be changed mid-print with `MMU_TEST_CONFIG purge_volume_multiplier=0.8`
+to tune purging without re-slicing. Only the color volume is scaled: the
+material extra, residual filament and minimum below are not.
+
 ### Extra purge on a material change
 
 Every purge volume matrix, whether from the slicer or from
@@ -310,9 +325,9 @@ purge_material_change_volume: 150
 The suggested purge for each toolchange is then built from:
 
 ```text
-toolchange_purge_volume = color volume (purge matrix)
+toolchange_purge_volume = color volume (purge matrix) x purge_volume_multiplier
                         + purge_material_change_volume (only if the material changes)
-                        + residual filament left in the extruder
+                        + residual filament and cut fragment left in the extruder
                         (raised to purge_change_min_volume if smaller - see below)
 ```
 
@@ -368,19 +383,20 @@ with 12mm of residual filament:
 ```{.text .console-output}
 Suggested purge volume of 178.9mm³ calculated from:
 - toolhead_residual_filament: 5.0mm
-- filament_remaining (previous cut fragment): 7.0mm
+- filament_cut_fragment (previous cut): 7.0mm
 - slicer purge volume for toolchange T0 > T1: 0.0mm³
 - material change: 150.0mm³
 ```
 
-Both built-in purge macros include the extra: `_MMU_PURGE` purges
-`toolchange_purge_volume`, and [Blobifier](Macro-Blobifier.md) adds
-`printer.mmu.toolchange_material_purge_volume` to the volume it reads from
-the matrix (not scaled by its `purge_length_modifier`). Blobifier also purges
-the extra when the tool stays the same but its gate now holds a different
-material. An explicit Blobifier `PURGE_LENGTH=` is used as given. A custom
-purge macro should read `toolchange_purge_volume`, or add
-`toolchange_material_purge_volume` if it works from the matrix itself.
+The length and volume are converted using the `filament_diameter` of your
+`[extruder]`.
+
+Both built-in purge macros purge `toolchange_purge_volume`, so they include
+the extra: `_MMU_PURGE` and [Blobifier](Macro-Blobifier.md) each convert it
+to a length and add their own `purge_length_addition`. An explicit Blobifier
+`PURGE_LENGTH=` replaces it. A custom purge macro should read
+`toolchange_purge_volume`, or add `toolchange_material_purge_volume` if it
+works from the matrix itself.
 
 ### Minimum purge volume
 
@@ -409,12 +425,11 @@ With `purge_material_change_volume: 150`, the minimum only changes the first
 row. When the minimum is used, the `mmu.log` breakdown ends with
 `- raised to minimum purge: 100.0mm³`.
 
-`_MMU_PURGE` and custom macros reading `toolchange_purge_volume` get the
-minimum automatically. [Blobifier](Macro-Blobifier.md) also has its own
-`purge_length_minimum` (in mm) and uses whichever of the two minimums is
-larger. Both apply even when the tool doesn't change and when `PURGE_LENGTH=`
-is given. The current value is available to macros as
-`printer.mmu.purge_change_min_volume`.
+`_MMU_PURGE`, Blobifier and custom macros reading `toolchange_purge_volume`
+get the minimum automatically. [Blobifier](Macro-Blobifier.md) also has its
+own `purge_length_minimum` (in mm), the smallest blob it will make, and
+raises any shorter purge to it, including an explicit `PURGE_LENGTH=`. The
+current value is available to macros as `printer.mmu.purge_change_min_volume`.
 
 ### Purging without a wipe tower
 

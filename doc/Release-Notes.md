@@ -348,6 +348,14 @@ recording playback also work without it.
   Klipper and Moonraker. Motion recording requires the `[mmu_telemetry]`
   Moonraker component and Moonraker v0.9.0 or later. Install the Console
   separately using the instructions above.
+- **Blobifier purge amount:** Blobifier now purges the volume Happy Hare
+  calculates, so it always includes toolhead residual filament and the cut
+  fragment, and no longer purges a fixed 150mm when the slicer passes no purge
+  volumes. Its `purge_length`, `purge_length_modifier` and
+  `include_extruder_residual` variables are removed; the installer moves a
+  `purge_length_modifier` to the new `purge_volume_multiplier`. `_MMU_PURGE`'s
+  `variable_extra_purge_length` is renamed `variable_purge_length_addition`.
+  ([#1698](https://github.com/moggieuk/Happy-Hare/pull/1698))
 - **Custom macro compatibility:** Rename the cut-fragment status field from
   `filament_remaining` to `filament_cut_fragment`. Update
   `printer.mmu.filament_remaining` to `printer.mmu.filament_cut_fragment` and
@@ -434,11 +442,16 @@ recording playback also work without it.
   "too many extruders" errors. Physical tools remain the tools used by the MMU.
   ([#1611](https://github.com/moggieuk/Happy-Hare/pull/1611))
 - Make the simple purge macro independent of the `M221` extrusion multiplier
-  and restore that multiplier afterward. Add `variable_extra_purge_length`
+  and restore that multiplier afterward. Add `variable_purge_length_addition`
   for a fixed extra filament length beyond the calculated purge volume.
   Purge residual filament and cut fragments on extruder-only and bypass loads,
   and purge on load even when no tool is mapped to the gate.
   ([#1574](https://github.com/moggieuk/Happy-Hare/pull/1574), [#1654](https://github.com/moggieuk/Happy-Hare/pull/1654), [#1672](https://github.com/moggieuk/Happy-Hare/pull/1672))
+- Add `purge_volume_multiplier` to scale the purge matrix value for each
+  toolchange, and use the extruder's `filament_diameter` when calculating
+  purge volumes. Blobifier purges the calculated volume in place of its own
+  matrix lookup, and both purge macros report the length purged.
+  ([#1698](https://github.com/moggieuk/Happy-Hare/pull/1698))
 - Update residual filament color and material after purging; leave unknown
   residual color empty so UIs can show their default gray.
   ([#1623](https://github.com/moggieuk/Happy-Hare/pull/1623), [#1639](https://github.com/moggieuk/Happy-Hare/pull/1639))

@@ -44,14 +44,20 @@ nozzle is over a suitable bucket before the macro runs.
 ## Configuration
 
 <p align="center">
-  <img src="Macro-Purge/purge.png" alt="menuconfig: Purge (_MMU_PURGE) screen, showing the single extruder purge speed setting" width="85%">
+  <img src="Macro-Purge/purge.png" alt="menuconfig: Purge (_MMU_PURGE) screen, showing the extruder purge speed and purge length addition settings" width="85%">
 </p>
 
 `_MMU_PURGE_VARS` in `mmu_macro_vars.cfg`, reachable from menuconfig's
-**Macro Variables → Purge (\_MMU_PURGE)** screen shown above - genuinely
-one setting, `extruder_purge_speed`: as fast as possible without the
-extruder skipping steps. Extruder current for purging can also be raised
-separately, in [`extruder_purge_current`](Reference-Parameters.md#purging). Full
+**Macro Variables → Purge (\_MMU_PURGE)** screen shown above:
+
+- `extruder_purge_speed`: as fast as possible without the extruder skipping
+  steps. Extruder current for purging can also be raised separately, in
+  [`extruder_purge_current`](Reference-Parameters.md#purging).
+- `purge_length_addition`: a fixed length purged on top of the volume Happy
+  Hare calculates. Leave at `0` unless purges are consistently too short.
+
+The macro reports the length and volume it purges, for example
+`Purging 41.6mm of filament (100.0mm³)`. Full
 detail: [Macro Variables: Reference
 purge](Reference-Macro-Vars.md#reference-purge-_mmu_purge_vars).
 

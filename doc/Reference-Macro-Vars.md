@@ -256,12 +256,9 @@ left to its upstream README alone.
 
 | Variable | Default | Description |
 |---|---|---|
-| `purge_length_minimum` | `30` mm | Absolute minimum purged, even with no color change - primes the nozzle; roughly 2x your melt-zone length. If Happy Hare's `purge_change_min_volume` gives a longer purge, that is used instead |
+| `purge_length_minimum` | `30` mm | Smallest blob purged, even with no color change or when run directly - primes the nozzle; roughly 2x your melt-zone length. A shorter purge, including an explicit `PURGE_LENGTH`, is raised to it |
 | `purge_length_maximum` | `150` mm | Maximum filament per single blob - Blobifier splits into multiple blobs above this |
-| `purge_length` | `150` mm | Fallback purge length, if neither the tool map's purge volumes nor an explicit `PURGE_LENGTH` are set |
-| `purge_length_modifier` | `1.0` | Multiplies the slicer-emitted purge value - prefer adjusting the slicer's own purge multiplier instead |
-| `purge_length_addition` | `0` mm | Fixed length added on top of the calculated purge - leave at `0` and tune the slicer's purge volume/nozzle volume instead if possible |
-| `include_extruder_residual` | `0` | Add `extruder_filament_remaining` to the purge length calculation - set `0` if your slicer's own purge matrix already accounts for nozzle residual |
+| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes) - leave at `0` and tune the slicer's purge volume or [`purge_volume_multiplier`](Reference-Parameters.md#purging) instead if possible |
 
 ### Blob tuning
 
@@ -316,6 +313,7 @@ capable alternative.
 | Variable | Default | Description |
 |---|---|---|
 | `extruder_purge_speed` | `2` mm/s | Purge speed - as fast as possible without the extruder skipping steps (extruder current can also be raised in [`extruder_purge_current`](Reference-Parameters.md#tip-forming)) |
+| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes). `0` disables |
 
 ## See also
 

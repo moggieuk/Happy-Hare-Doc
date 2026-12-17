@@ -126,8 +126,8 @@ settings.
     of filament left between the cutter and the nozzle after the last cut.
     Happy Hare records it per extruder and resets it to zero once fresh filament
     reaches the nozzle. `printer.mmu.toolchange_purge_volume` converts that length
-    to mm³ and adds the slicer’s purge-volume matrix value for this tool change,
-    plus any material-change volume. It never returns less than
+    to mm³ and adds the slicer’s purge-volume matrix value for this tool change
+    (scaled by `purge_volume_multiplier`), plus any material-change volume. It never returns less than
     `purge_change_min_volume`. It is only non-zero while a toolchange or load
     is in progress.
 
