@@ -124,9 +124,11 @@ MMU_EJECT GATE=5 ...Eject filament on gate 5
 **Parameters**
 
 ```{.text .console-output}
-POS    = #(float) Sets the encoder as close as possible to specified position (subject to resolution)
-VALUE  = #(float) Alias for POS=
-QUIET  = 1 for less verbose output
+POS     = #(float) Sets the encoder as close as possible to specified position (subject to resolution)
+VALUE   = #(float) Alias for POS=
+QUIET   = 1 for less verbose output
+GATE    = #(int) The encoder of this gate rather than the selected gate (encoder per gate)
+ENCODER = name of the encoder (encoder per gate)
 (no parameters for status)
 ```
 

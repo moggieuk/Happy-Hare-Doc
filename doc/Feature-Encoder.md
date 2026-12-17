@@ -33,6 +33,9 @@ has run.
 Most setups use a digital encoder. The separate [Analog encoders](#analog-encoders)
 section covers sensors connected to an ADC input and their different limits.
 
+Most designs also have one encoder that every gate's filament passes. A design
+with a sensor in every lane can instead have [an encoder per gate](#per-gate-encoders).
+
 ## Hardware Setup
 
 Examples below use the default unit name `unit0`. Substitute your configured
@@ -47,7 +50,8 @@ opens an **Encoder config** menu:
 | `Encoder name` | Klipper object name for this encoder - defaults to the unit name |
 | `Use shared encoder?` | Reference an existing encoder instead of defining a new one; available for single-unit and multi-unit installations |
 | `Shared encoder object name` | Name of the existing `[mmu_encoder NAME]` object, which must measure this unit's filament |
-| `Type` | Selects a starting resolution: Binky 8/10/12-vane wheel, TCRT5000 (the sensor fitted to ERCF v1.1), or Other |
+| `Per-gate encoders?` | Each gate has its own encoder; replaces the name, type and pin below with a menu per gate. See [Per-gate encoders](#per-gate-encoders) |
+| `Type` | Selects a starting resolution: Binky 8/10/12-vane wheel, TCRT5000 (the sensor fitted to ERCF v1.1), Other digital encoder, or [Analog encoder](#analog-encoders) |
 | `Uncalibrated encoder resolution` | The starting mm-per-pulse value, filled in from `Type` above |
 | `Gate endstop to encoder distance` | How far the encoder sits past the gate endstop, if both are fitted (see [Parameter Setup](#parameter-setup)) |
 | `Encoder pin` | The single digital input pin the encoder is wired to |
@@ -61,7 +65,7 @@ The `Type` choice's starting resolutions:
 | Binky 12-vane | `0.979` |
 | Binky 10-vane | `1.175` |
 | Binky 8-vane | `1.469` |
-| Other | `1.0` |
+| Other digital encoder | `1.0` |
 
 With sharing disabled, this produces one `[mmu_encoder <encoder_name>]` section
 in `mmu_hardware.cfg`. The encoder name defaults to the unit name but can be
@@ -137,6 +141,14 @@ MMU_ENCODER POS=0    # Reset the encoder position counter to (approximately) zer
 MMU_ENCODER POS=100  # Set the encoder as close as possible to position 100mm
 ```
 
+On a unit with [per-gate encoders](#per-gate-encoders), `GATE=` or `ENCODER=`
+addresses an encoder other than the selected gate's:
+
+```text
+MMU_ENCODER GATE=2                        # Report gate 2's encoder
+MMU_ENCODER ENCODER=unit0_encoder3 POS=0  # Reset the named encoder
+```
+
 ```{.text .console-command}
 MMU_ENCODER
 ```
@@ -159,7 +171,8 @@ matched as closely as possible rather than exactly.
 See [`printer.mmu.encoder`](Reference-Printer-Variables.md#encoder) in the printer
 variable reference for the full field list (`encoder_pos`, `detection_length`,
 `headroom`, `flow_rate`, and friends) - it's only present on a unit that has
-one fitted.
+one fitted. With [per-gate encoders](#per-gate-encoders) it is the selected
+gate's encoder.
 
 ### Encoder meter (Mainsail/Fluidd)
 
@@ -226,7 +239,7 @@ encoder that produces rapid pulses.
 
 ### Configuration
 
-In **Encoder config**, select **Type: Analog sensor**, then set **Encoder analog
+In **Encoder config**, select **Type: Analog encoder**, then set **Encoder analog
 pin**, **Analog high threshold**, and **Analog low threshold**. The starting
 resolution is `5.0` mm per pulse. With sharing disabled, the encoder section in
 `mmu_hardware.cfg` looks like this:
@@ -294,6 +307,131 @@ an explicit encoder opt-in.
 FlowGuard and the usual encoder printer variables remain available. Existing
 status fields keep their names and types; analog encoders add only the optional
 [`analog` dictionary](Reference-Printer-Variables.md#analog-encoder-fields).
+
+## Per-gate encoders
+
+Some designs have an encoder in every lane instead of one that all gates
+share, for example a wheel sensor at each gate. Each encoder is then its own
+`[mmu_encoder]` object with its own pin, resolution and calibration, and Happy
+Hare uses the selected gate's encoder wherever this page says "the encoder":
+`MMU_ENCODER`, `printer.mmu.encoder`, move validation and FlowGuard all follow
+the gate. An encoder only counts its own gate's filament.
+
+### Configuration
+
+In **Encoder config**, enable **Per-gate encoders?**. It is not offered together
+with **Use shared encoder?**. The single encoder's name, type and pin are
+replaced by a menu for each gate:
+
+<p align="center">
+  <img src="Feature-Encoder/per-gate-encoders.png" alt="Encoder config with Per-gate encoders enabled, showing a menu for each of four gates and the Clear path past each encoder setting" width="70%">
+</p>
+
+Each **Gate N encoder** menu holds that encoder's settings:
+
+<p align="center">
+  <img src="Feature-Encoder/per-gate-encoder-gate.png" alt="Gate 0 encoder menu with its name, type, pin and uncalibrated resolution" width="70%">
+</p>
+
+| Setting | Purpose |
+|---|---|
+| `Gate N encoder name` | Klipper object name of this gate's encoder - defaults to `<unit>_encoder<N>` |
+| `Gate N encoder type` | The same choices as a single encoder's `Type`, setting the starting resolution |
+| `Gate N encoder pin` | The digital input pin, or `Gate N encoder analog pin` with the two analog thresholds for an [analog encoder](#analog-encoders) |
+| `Gate N uncalibrated resolution` | The starting mm-per-pulse value for this encoder |
+
+The pins can also be entered together under **Encoder per-gate pins** in the
+**Pins / TMC** menu. The **Advanced** values, **Gate endstop to encoder distance** and
+the encoder safety checks remain one setting for the unit and apply to every
+encoder.
+
+The unit's `encoder` option in `mmu_hardware.cfg` then lists one name per gate,
+with an `[mmu_encoder]` section for each:
+
+```ini
+[mmu_unit unit0]
+encoder: unit0_encoder0, unit0_encoder1, unit0_encoder2, unit0_encoder3
+
+[mmu_encoder unit0_encoder0]
+encoder_pin        : ^unit0:PB0
+encoder_resolution : 0.979
+
+[mmu_encoder unit0_encoder1]
+encoder_pin        : ^unit0:PB1
+encoder_resolution : 0.979
+```
+
+The list must hold either one name, for an encoder every gate uses, or exactly
+one name per gate. Encoder names must be unique across units, because saved
+calibration is stored by encoder name.
+
+!!! note
+    Menuconfig owns the `encoder` list and these sections. A per-gate layout
+    written by hand in `mmu_hardware.cfg` is not imported: enable **Per-gate
+    encoders?** and enter the pins in menuconfig, or the next install replaces
+    the list with the single encoder name.
+
+### Gates that share an encoder
+
+Give two gates the same encoder name if they pass through one physical
+encoder. It is set up once, by the first of those gates: the later gate's menu
+shows only its name, and it needs no pin of its own. Gates that share an
+encoder are treated as sharing a path, so they are never
+[preloaded beside each other](#preloading-beside-a-loaded-gate).
+
+### Calibration
+
+Each encoder is calibrated separately.
+[`MMU_CALIBRATE_ENCODER`](Reference-Commands.md#mmu_calibrate_encoder)
+calibrates the selected gate's encoder and saves the result under that
+encoder's name, so select each gate in turn and run it. The unit counts as
+calibrated once every one of its encoders is; until then the startup reminder
+lists the gates still to do.
+
+Renaming the unit in menuconfig carries each encoder's saved calibration to its
+new name, as it does for a single encoder.
+
+### Status
+
+`MMU_STATUS` names the selected gate's encoder and lists the others beside it.
+The unit's entry in [`printer.mmu_machine`](Reference-Printer-Variables.md#printermmu_machine)
+gains an `encoders` list of encoder names by gate, and each encoder is
+available as `printer['mmu_encoder <name>']`.
+
+### Preloading beside a loaded gate
+
+When gates home to the encoder (`gate_homing_endstop: encoder`), Happy Hare
+normally refuses to preload or NFC scan another gate of the unit while one is
+loaded: homing pushes filament past the encoder, toward the point where the
+gates merge and the loaded filament already sits.
+
+With an encoder per gate, that can be allowed by telling Happy Hare how much
+private path each gate has. Set **Clear path past each encoder** in **Encoder
+config**, which appears in `mmu_parameters.cfg` only with per-gate encoders:
+
+```ini
+gate_post_encoder_clearance : 250   # mm of a gate's own path past its encoder, before the gates merge
+```
+
+Measure from the encoder to the point where that gate's path joins another
+gate's, and use the shortest of the gates. Another gate is then homed beside a
+loaded one only if the clearance is at least as long as the furthest that
+homing can push the filament:
+
+- `gate_homing_max` x `gate_load_attempts`, plus the forward half of
+  `nfc_gate_jog_scan_window`;
+- `gate_preload_homing_max` x `gate_preload_attempts`;
+- twice `gate_homing_max` when an NFC jog scan window is set, because a scan
+  homes forward once to find its datum and can home forward again to re-park.
+
+With the defaults (`gate_homing_max: 100`, one load attempt, two preload
+attempts and no jog scan window) that is `200` mm, so a clearance of `250`
+allows it and one of `150` does not. The check uses the current values, so
+raising a homing distance later can turn it off again.
+
+The default of `0` means the distance is not known, and it or any negative
+value keeps the refusal in place. A value that is set but too short is reported
+in the debug log together with the distance needed.
 
 ## See also
 
