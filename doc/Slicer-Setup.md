@@ -247,6 +247,11 @@ outside this page's scope, but PrusaSlicer, SuperSlicer and OrcaSlicer share
 enough of an interface that the same settings apply to all three (shown here
 for PrusaSlicer).
 
+Choose independently whether the slicer or Happy Hare handles tip forming
+and purging. To keep slicer tip forming, retain and tune its forming settings
+instead of applying the disabling steps below. Configure Happy Hare's handoff
+using [Slicer-controlled tip forming](Feature-Tip-Forming.md#slicer-controlled-tip-forming).
+
 ### Turning off slicer tip forming
 
 The simplest, recommended setup is to let Happy Hare form tips entirely and
@@ -283,7 +288,7 @@ to the nozzle, so any extra extrusion here just blobs:
 </p>
 
 Unless using a dedicated purge system instead (see
-[Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)), leave
+[Feature: Purging](Feature-Purging.md)), leave
 the slicer's wipe tower enabled - it's usually on by default:
 
 <p align="center">
@@ -300,8 +305,12 @@ the slicer's wipe tower enabled - it's usually on by default:
 
 ### Turning off the slicer wipe tower
 
+Keep the wipe tower enabled when the slicer handles purging; configure the
+Happy Hare side using [Slicer-controlled purging](Feature-Purging.md#slicer-controlled-purging).
+The following disabling step applies only when a purge macro handles it instead.
+
 Switching to a custom purge system (see
-[Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)) just
+[Feature: Purging](Feature-Purging.md)) just
 needs the **enable wipe tower** option un-toggled - every tip-forming
 setting above stays the same either way.
 
@@ -366,7 +375,8 @@ real generated file is the reliable way to confirm it.
 
 ## See also
 
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)
+- [Feature: Tip Forming](Feature-Tip-Forming.md)
+- [Feature: Purging](Feature-Purging.md)
 - [Toolchange Movement](Toolchange-Movement.md)
 - [Macro: Print Start/End](Macro-Print-Start-End.md) - the
   `MMU_START_SETUP`/`MMU_START_LOAD_INITIAL_TOOL`/`MMU_END` settings this

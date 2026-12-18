@@ -57,5 +57,5 @@ hardware also changed.
 - [Blobbing and Stringing: Calibrating the Toolhead](Blobbing-and-Stringing.md#calibrating-the-toolhead) - the full 5-step procedure
 - [Calibration](Calibration.md) - overview, order, and which steps apply to your MMU
 - [Getting Started with Box Turtle: Picking a toolhead](GettingStarted-BoxTurtle.md#picking-a-toolhead)
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction) - the manual fine-tune layered on top once calibrated
+- [Feature: Purging](Feature-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction) - the manual fine-tune layered on top once calibrated
 - [Command Reference: `MMU_CALIBRATE_TOOLHEAD`](Reference-Commands.md#mmu_calibrate_toolhead)

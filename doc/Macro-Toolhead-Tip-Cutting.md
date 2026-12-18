@@ -4,8 +4,7 @@
 
 An alternative to filament-movement tip forming: a toolhead-mounted cutter
 trims the tip cleanly instead, skipping the forming step (and its
-per-filament tuning) entirely. See [Feature: Tip Forming and
-Purging](Feature-Tip-Forming-Purging.md#toolhead-cutter-_mmu_cut_tip) for
+per-filament tuning) entirely. See [Feature: Tip Forming](Feature-Tip-Forming.md#toolhead-cutter-_mmu_cut_tip) for
 the concept, trade-offs, and the cut routine itself - this page covers the
 variables behind it. For worked toolhead-parking examples around a cutter
 specifically, see [Toolchange Movement: Tip Cutting
@@ -19,7 +18,9 @@ available choice once a toolhead cutter is enabled (**Toolhead
 sensors/settings → Has toolhead cutter?** in menuconfig) - that's a
 separate capability from the choice of tip-forming method itself.
 
-## Selecting toolhead cutting
+## Configuration
+
+### Selecting toolhead cutting
 
 First enable **Has toolhead cutter?** under menuconfig's **Toolhead
 sensors/settings --->** screen. Then open **Tip Forming / Cutting --->**,
@@ -43,7 +44,7 @@ sequence; `100` disables the boost.
 end of the bowden. It is covered under [Tip Shaping: MMU
 Cutting](Macro-Servo-Cutter.md).
 
-## The cut sequence
+### The cut sequence
 
 With the blade after the extruder gears - between the gears and the
 nozzle, the usual layout - a cut goes like this:
@@ -63,7 +64,7 @@ nozzle, the usual layout - a cut goes like this:
 If your blade is before the extruder gears instead, see [Cutter before the
 extruder](#cutter-before-the-extruder).
 
-### Cutting, loading and purging animation
+#### Cutting, loading and purging animation
 
 Follow the same cutter-after-extruder example through the next load and purge.
 Use **Play sequence**, step through with **Previous** and **Next**, or drag
@@ -77,7 +78,7 @@ The animation uses a 2mm rip retract to make that small movement easier to see.
   illustration above describe the same mechanism.</p>
 </div>
 
-## Configuration
+### Macro variables
 
 <p align="center">
   <img src="Macro-Toolhead-Tip-Cutting/toolhead-tip-cutting.png" alt="menuconfig: Toolhead tip cutting (_MMU_CUT_TIP) screen, showing blade/pin geometry, cut speeds, and gantry servo settings" width="85%">
@@ -87,8 +88,7 @@ The animation uses a 2mm rip retract to make that small movement easier to see.
 **Macro Variables → Toolhead tip cutting (\_MMU_CUT_TIP)** screen shown
 above, once the capability flag above is on. Full variable table: [Macro
 Variables: Toolhead tip cutting](Reference-Macro-Vars.md#toolhead-tip-cutting-_mmu_cut_tip_vars).
-Tune the same one-variable-at-a-time way as tip forming (see [Feature: Tip
-Forming and Purging](Feature-Tip-Forming-Purging.md#tuning-tip-forming)) -
+Tune the same one-variable-at-a-time way as tip forming (see [Feature: Tip Forming](Feature-Tip-Forming.md#tuning-tip-forming)) -
 the variables themselves just live in this different section.
 
 A few settings are worth knowing about specifically:
@@ -118,11 +118,11 @@ A few settings are worth knowing about specifically:
     and consider `ERROR=1` checks in your start-print macro. See
     [Skew & Build Envelope](Skew-Build-Envelope.md).
 
-Use [unload validation](Feature-Tip-Forming-Purging.md#unload-validation) to
+Use [unload validation](Feature-Tip-Forming.md#unload-validation) to
 warn about unexpectedly long sensor-clearing moves after a cut. Start with
 `toolhead_unload_test: 1` and confirm the dimensions before using pause mode.
 
-## Cutter before the extruder
+### Cutter before the extruder
 
 Some toolheads only have room for the blade before the extruder gears - for
 example the Qidi Plus4, Biqu H2 or Smart Orbiter 3. To use one, set
@@ -135,7 +135,7 @@ it isn't.
   <img src="Macro-Toolhead-Tip-Cutting/cutter-before-extruder.svg" alt="Three side views of a toolhead with the blade at 85mm, before the extruder gears at 72mm: the tip is retracted to 35mm and the gear tensions the filament, the blade cuts and the extruder pushes the fragment 1mm off the blade, then a synced 28mm pushback leaves a 50mm fragment between 7mm and 57mm, clear of the toolhead sensor at 62mm" width="95%">
 </p>
 
-### How the cut works
+#### How the cut works
 
 1. **Retract.** The tip is retracted to `retract_length` above the nozzle,
    as for any cut. It must still be past the gears, so the extruder grips
@@ -155,7 +155,7 @@ The fragment, `blade_pos - retract_length` long, stays in the toolhead.
 The next load pushes it through the nozzle, and it's counted in the purge
 volume.
 
-### Cutter-before-extruder animation
+#### Cutter-before-extruder animation
 
 This version places the blade at 85mm above both the entry sensor and extruder
 gears. It uses a 51mm retract to leave a shorter 34mm fragment, and a 35mm
@@ -169,7 +169,7 @@ retract and pushback values.
   example describe the same cutter-before-extruder mechanism.</p>
 </div>
 
-### Checking the cut
+#### Checking the cut
 
 A missed cut leaves the filament gripped by the extruder, and the bowden
 unload would then grind it. So straight after the cut, Happy Hare checks it
@@ -186,7 +186,7 @@ A missed cut pauses before anything is pulled through the bowden. If none of
 these is fitted the cut can't be checked, and the unload continues.
 `MMU_STATUS SHOWCONFIG=1` shows which check is used.
 
-### Worked example
+#### Worked example
 
 This is the toolhead in the illustration above. Its dimensions come from
 `[mmu_toolhead]` in `mmu.cfg`, plus `blade_pos` measured from the internal
@@ -237,7 +237,7 @@ fragment through to the nozzle.
     `MMU_STATUS SHOWCONFIG=1` highlights it. The cut itself is then refused
     with a pause before the blade moves, so the filament is left whole.
 
-### Limitations
+#### Limitations
 
 - **Toolhead sensor.** The pushback must clear the toolhead sensor. If the
   fragment is still on it, the next load stops with "Possible toolhead
@@ -265,7 +265,7 @@ fragment through to the nozzle.
   blade position before fine-tuning ooze; for a before-extruder cutter,
   use the manual blade measurement described above
 
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#toolhead-cutter-_mmu_cut_tip) -
+- [Feature: Tip Forming](Feature-Tip-Forming.md#toolhead-cutter-_mmu_cut_tip) -
   concept, trade-offs, and the cut routine
 - [Toolchange Movement: Tip Cutting Options](Toolchange-Movement.md#tip-cutting-options) -
   worked parking examples for a toolhead cutter

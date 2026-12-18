@@ -70,7 +70,7 @@ together as one system:
   [EndlessSpool handoff](Feature-Endless-Spool-Runout.md) to a replacement spool.
 - **Quality-focused filament movement** with synchronized gear/extruder control,
   [sync-feedback buffers](Feature-Sync-Feedback-Buffer.md), encoder flow
-  verification, [tip forming or cutting and smart purging](Feature-Tip-Forming-Purging.md),
+  verification, [tip forming or cutting](Feature-Tip-Forming.md) and [smart purging](Feature-Purging.md),
   and [guided cold pulls](Feature-Cold-Pull.md).
 - **Spool intelligence** including material, color, temperature and availability,
   full [Spoolman/Filament Hub integration](Feature-Spoolman.md), and beta

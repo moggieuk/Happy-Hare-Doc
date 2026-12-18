@@ -151,7 +151,7 @@ Initial Tool: T0
 
 Full parameter reference: [`MMU_SLICER_TOOL_MAP`](Reference-Commands.md#mmu_slicer_tool_map).
 The purge-volume matrix this command can also show is its own topic -
-covered on the Tip Forming and Purging feature page.
+covered on the [Purging feature page](Feature-Purging.md#purge-volumes).
 
 ### Tool-to-Gate (TTG) map
 

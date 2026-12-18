@@ -6,7 +6,8 @@ Happy Hare's simple, standalone reference purge - a basic bucket purge you
 can use as-is, or as a starting point for your own custom purge macro.
 [Purge: Blobifier](Macro-Blobifier.md) is the far more capable alternative if
 you want tuned blob shaping, brushing, and bucket management; this one is
-deliberately minimal.
+deliberately minimal. See [Feature: Purging](Feature-Purging.md) for the
+workflow and [custom macro interface](Feature-Purging.md#custom-purge-macro-interface).
 
 ## Where it's applied
 
@@ -14,11 +15,12 @@ deliberately minimal.
 _MMU_PURGE` in `mmu.cfg` (menuconfig's **Purging → Happy Hare purging
 method**) - if purging in-print rather than only standalone, also
 turn off the slicer's own wipe tower and enable **Happy Hare controlled
-in-print purge**. See [Feature: Tip Forming and
-Purging](Feature-Tip-Forming-Purging.md#purge-volumes) for how the purge
+in-print purge**. See [Feature: Purging](Feature-Purging.md#purge-volumes) for how the purge
 length itself is calculated.
 
-## Selecting the reference purge
+## Configuration
+
+### Selecting the reference purge
 
 Open menuconfig's **Purging --->** screen. Leave **Have Blobifier?**
 disabled unless that hardware is fitted, then open **Happy Hare purging
@@ -41,7 +43,7 @@ the current position. Configure [toolhead
 parking](Toolchange-Movement.md#toolhead-movement-during-toolchange) so the
 nozzle is over a suitable bucket before the macro runs.
 
-## Configuration
+### Macro variables
 
 <p align="center">
   <img src="Macro-Purge/purge.png" alt="menuconfig: Purge (_MMU_PURGE) screen, showing the extruder purge speed and purge length addition settings" width="85%">
@@ -61,10 +63,19 @@ The macro reports the length and volume it purges, for example
 Full detail: [Macro Variables: Reference
 purge](Reference-Macro-Vars.md#reference-purge-_mmu_purge_vars).
 
+### Testing and extending
+
+With the nozzle parked safely over the bucket, use
+[`MMU_TEST_PURGE LAST_TOOL=0 NEXT_TOOL=3`](Reference-Commands.md#mmu_test_purge)
+to check a transition. The macro converts Happy Hare's suggested volume in
+mm³ to filament length, extrudes in short segments, and preserves the
+sequence's retraction. It has no tray or brush control; add those in your
+own macro using the [purge interface](Feature-Purging.md#custom-purge-macro-interface).
+
 ## See also
 
 - [Purge: Blobifier](Macro-Blobifier.md) - the more capable alternative
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#purge-volumes) -
+- [Feature: Purging](Feature-Purging.md#purge-volumes) -
   purge volume calculation and the `purge_macro` setting
 - [Macro Variables: Reference purge](Reference-Macro-Vars.md#reference-purge-_mmu_purge_vars) -
   the full variable table

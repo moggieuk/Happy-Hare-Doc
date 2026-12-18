@@ -8,9 +8,9 @@
 
 Tunes Blobifier, a standalone purge system that replaces the slicer's wipe
 tower with a purge tray and collection bucket. It is configured through
-menuconfig's **Purging** screen (**Have Blobifier?**). Genuinely the largest
-single tuning surface on this site, third-party-maintained and reproduced
-here in full rather than left to its upstream README alone. Physical build
+menuconfig's **Purging** screen (**Have Blobifier?**). Start with
+[Feature: Purging](Feature-Purging.md) for purge ownership, volume calculation
+and the [custom macro interface](Feature-Purging.md#custom-purge-macro-interface). Physical build
 instructions are at [Blobifier's own project
 page](https://github.com/Dendrowen/Blobifier).
 
@@ -31,18 +31,19 @@ leak-stop setup that needs its own parking logic around the sequence; leave
 them blank for the default bed-mounted brush.
 
 !!! tip
-    Parking the nozzle over the tray during a swap is better handled
-    through the standard parking configuration in [Macro:
-    Sequence](Macro-Sequence.md) than the older
-    `variable_user_post_form_tip_extension: 'BLOBIFIER_PARK'` approach -
-    the newer mechanism accounts for toolhead movement more generally
-    rather than being specific to this one add-on.
+    Configure nozzle parking through [Macro: Sequence](Macro-Sequence.md).
+    This coordinates the tray position with the rest of the toolchange.
+
+Connect `BLOBIFIER` through `purge_macro` only. Remove any older post-load
+invocation when selecting this hook, so each load purges once.
 
 Set these three hooks and `clean_macro` under **Macro Variables → Blobifier →
 Hooks and Extensions**. Enter macro names or G-code without surrounding quotes.
 The default cleaning macro is `BLOBIFIER_CLEAN`; leave it blank to skip cleaning.
 
-## Enabling Blobifier
+## Configuration
+
+### Enabling Blobifier
 
 Open menuconfig's **Purging --->** screen and enable **Have Blobifier?**.
 This expands the screen with the bucket-presence input and the tray actuator
@@ -85,7 +86,7 @@ Variables screen below: `max_blobs`, `enable_shaker`, `shaker_pos_x`,
 `bucket_shakes`, `shake_accel`, `bucket_shake_frequency` and
 `shaker_arm_z`.
 
-## Configuration
+### Macro variables
 
 <p align="center">
   <img src="Macro-Blobifier/blobifier.png" alt="menuconfig: Blobifier (_BLOBIFIER) screen, showing purge speed/temperature, toolhead offsets, tray positions, blob tuning, purge length tuning, bucket, and retraction settings" width="75%">
@@ -116,7 +117,7 @@ specific build's measurements, not a sensible starting point for yours.
 
 ### Purge amount
 
-Blobifier purges the [volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes)
+Blobifier purges the [volume Happy Hare calculates](Feature-Purging.md#purge-volumes)
 for the toolchange: the purge matrix value, any material-change extra, and
 the residual filament and cut fragment left in the toolhead. Tune it with
 your slicer's purge volumes and the `purge_volume_multiplier`,
@@ -125,8 +126,12 @@ your slicer's purge volumes and the `purge_volume_multiplier`,
 
 Blobifier adds `purge_length_addition` to that length and raises anything
 shorter than `purge_length_minimum`, the smallest blob it makes. Run directly
-as `BLOBIFIER`, with no toolchange under way, it purges `purge_length_minimum`;
-`BLOBIFIER PURGE_LENGTH=50` purges a set length, and
+as `BLOBIFIER`, outside a load or toolchange, Happy Hare's suggested volume is
+zero, so it purges the larger of `purge_length_addition` and
+`purge_length_minimum`. With the default addition of `0`, that is the minimum;
+with a 60mm addition and 30mm minimum, it purges 60mm.
+`BLOBIFIER PURGE_LENGTH=50` overrides the calculated length and addition,
+but is still raised to `purge_length_minimum` if necessary.
 [`MMU_TEST_PURGE`](Reference-Commands.md#mmu_test_purge) purges what a real
 toolchange would. The console reports the length and volume in the same form
 as `_MMU_PURGE`, for example `BLOBIFIER: Purging 83.2mm of filament (200.0mm³)`,
@@ -157,7 +162,7 @@ a different gap.
 
 ## See also
 
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) - the
+- [Feature: Purging](Feature-Purging.md) - the
   `purge_macro` setting that activates Blobifier as an alternative to
   `_MMU_PURGE`
 - [Macro Variables: Blobifier](Reference-Macro-Vars.md#blobifier-_blobifier_vars) -

@@ -59,7 +59,7 @@ regardless of how many physical units make it up.
 
 ### Tip forming
 
-See [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) for
+See [Feature: Tip Forming](Feature-Tip-Forming.md) for
 the full picture - these four settings choose *who* forms the tip and how
 hard the extruder pushes while doing it.
 
@@ -73,11 +73,11 @@ hard the extruder pushes while doing it.
 `toolhead_unload_test` is a shared `[mmu_parameters]` setting in `mmu.cfg`: `0`
 (default) preserves existing checks, `1` warns on unload validation failures,
 and `2` pauses on failure during a print. See
-[Unload validation](Feature-Tip-Forming-Purging.md#unload-validation).
+[Unload validation](Feature-Tip-Forming.md#unload-validation).
 
 ### Purging
 
-See [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) for
+See [Feature: Purging](Feature-Purging.md) for
 the full picture.
 
 | Parameter | Default | Description |
@@ -85,9 +85,9 @@ the full picture.
 | `force_purge_standalone` | `1` | `1` = always use standalone purging; `0` = the slicer's wipe tower in-print, standalone otherwise |
 | `purge_macro` | `_MMU_PURGE` | Macro called to purge - `_MMU_PURGE`, `BLOBIFIER`, or a custom macro. Blank disables standalone purging entirely |
 | `extruder_purge_current` | `100`% | Extruder current (100-150%) during purging - `100` disables the boost |
-| `purge_volume_multiplier` | `1.0` | Scales the purge matrix value for each toolchange, from the slicer or `MMU_CALC_PURGE_VOLUMES` - see [Scaling the purge matrix](Feature-Tip-Forming-Purging.md#scaling-the-purge-matrix). `1.0` disables |
-| `purge_change_min_volume` | `0` | Smallest purge volume (mm³) suggested after any load, e.g. an EndlessSpool switch to an identical spool - see [Minimum purge volume](Feature-Tip-Forming-Purging.md#minimum-purge-volume). `0` disables |
-| `purge_material_change_volume` | `0` | Extra purge volume (mm³) added when a toolchange changes material family, e.g. ABS to PLA - see [Extra purge on a material change](Feature-Tip-Forming-Purging.md#extra-purge-on-a-material-change). `0` disables |
+| `purge_volume_multiplier` | `1.0` | Scales the purge matrix value for each toolchange, from the slicer or `MMU_CALC_PURGE_VOLUMES` - see [Scaling the purge matrix](Feature-Purging.md#scaling-the-purge-matrix). `1.0` disables |
+| `purge_change_min_volume` | `0` | Smallest purge volume (mm³) suggested after any load, e.g. an EndlessSpool switch to an identical spool - see [Minimum purge volume](Feature-Purging.md#minimum-purge-volume). `0` disables |
+| `purge_material_change_volume` | `0` | Extra purge volume (mm³) added when a toolchange changes material family, e.g. ABS to PLA - see [Extra purge on a material change](Feature-Purging.md#extra-purge-on-a-material-change). `0` disables |
 
 ### Filament management
 
@@ -210,7 +210,7 @@ dimensions, which can be shared across units if they share a toolhead.
 | `toolhead_sensor_to_nozzle` | `62` mm | Distance from the toolhead sensor to the nozzle (ignored if not fitted) |
 | `toolhead_entry_to_extruder` | `8` mm | Distance from the extruder-entry sensor to the extruder gears (ignored if not fitted) |
 | `toolhead_residual_filament` | `2` mm | Filament left behind in the nozzle after unload - reduces load length and factors into purge volume |
-| `toolhead_ooze_reduction` | `0` mm | Final fine-tuning adjustment on top of the above - see [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction) |
+| `toolhead_ooze_reduction` | `0` mm | Final fine-tuning adjustment on top of the above - see [Feature: Purging](Feature-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction) |
 
 A hall-effect filament-width sensor (as fitted to some Qidi printers) can
 emulate either switch pin instead - see the commented `hall_sensor_endstop`
@@ -226,7 +226,7 @@ elsewhere:
   (colors, animation layers) - see [Feature: LEDs](Feature-LEDs.md#parameter-setup).
 - **Addon hardware** (`[mmu_servo cut_servo]`, the Blobifier tray
   stepper/servo, the gantry-bumper servo) - pin and pulse-width settings
-  covered in [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#servo-cutter-mmu-mounted),
+  covered in [Feature: Tip Forming](Feature-Tip-Forming.md#servo-cutter-mmu-mounted),
   [Tip Shaping: MMU Cutting](Macro-Servo-Cutter.md), and
   [Purge: Blobifier](Macro-Blobifier.md).
 

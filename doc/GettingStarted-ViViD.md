@@ -395,7 +395,7 @@ at each toolchange:
   Simple](Macro-Purge.md) for a purge line, or [Purge:
   Blobifier](Macro-Blobifier.md) with a dedicated purge station. The complete
   hand-off is covered under [Purging without a wipe
-  tower](Feature-Tip-Forming-Purging.md#purging-without-a-wipe-tower).
+  tower](Feature-Purging.md#purging-without-a-wipe-tower).
 
 Toolchange retraction, z-hop and parking positions live in
 `mmu_macro_vars.cfg` and are exposed under **Macro Variables** in

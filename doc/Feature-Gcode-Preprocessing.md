@@ -78,7 +78,7 @@ in `START_PRINT`:
 | `!materials!` | Comma-separated material types, one per tool - also what the `material` [automap strategy](Feature-Gate-TTG-Maps.md#automatic-ttg-mapping) matches against |
 | `!colors!` | Comma-separated colors, one per tool |
 | `!temperatures!` | Comma-separated print temperatures, one per tool |
-| `!purge_volumes!` | Comma-separated N×N purge-volume matrix - see [Tip Forming and Purging](Feature-Tip-Forming-Purging.md) |
+| `!purge_volumes!` | Comma-separated N×N purge-volume matrix - see [Purging](Feature-Purging.md) |
 
 `!filament_names!`/`!materials!`/`!colors!`/`!temperatures!`/`!purge_volumes!`
 are exactly what the recommended `MMU_START_SETUP` macro (see the slicer
@@ -249,7 +249,7 @@ average_toolchange_time: 0.0
 - [Command Reference: `MMU_CHANGE_TOOL`](Reference-Commands.md#mmu_change_tool)
 - [Command Reference: `MMU_SLICER_TOOL_MAP`](Reference-Commands.md#mmu_slicer_tool_map)
 - [Feature: Gate/TTG Maps](Feature-Gate-TTG-Maps.md)
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) - purge volumes
+- [Feature: Purging](Feature-Purging.md) - purge volumes
 - [Feature: LEDs](Feature-LEDs.md)
 - [Feature: Spoolman / Filament Hub](Feature-Spoolman.md) - the same `[mmu_server]` Moonraker component
 - [Klipper print time estimator: `klipper_estimator`](https://github.com/Annex-Engineering/klipper_estimator)

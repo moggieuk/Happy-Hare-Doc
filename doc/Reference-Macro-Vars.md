@@ -114,8 +114,7 @@ macros - most other tuning for these actually lives in
 ## Toolhead tip cutting (`_MMU_CUT_TIP_VARS`)
 
 Only present with a toolhead-mounted cutter enabled
-(`MMU_HAS_TOOLHEAD_CUTTER`). Tunes `_MMU_CUT_TIP` - see [Feature: Tip
-Forming and Purging](Feature-Tip-Forming-Purging.md) for the concept and
+(`MMU_HAS_TOOLHEAD_CUTTER`). Tunes `_MMU_CUT_TIP` - see [Feature: Tip Forming](Feature-Tip-Forming.md) for the concept and
 the mechanical routine; this is every knob involved.
 
 | Variable | Default | Description |
@@ -151,8 +150,7 @@ the mechanical routine; this is every knob involved.
 
 ## Tip forming (`_MMU_FORM_TIP_VARS`)
 
-Tunes `_MMU_FORM_TIP` - see [Feature: Tip Forming and
-Purging](Feature-Tip-Forming-Purging.md#tuning-tip-forming) for the
+Tunes `_MMU_FORM_TIP` - see [Feature: Tip Forming](Feature-Tip-Forming.md#tuning-tip-forming) for the
 step-by-step tuning workflow; this is every variable involved, grouped by
 that same step order.
 
@@ -185,7 +183,7 @@ that same step order.
 
 Only present with the MMU-mounted servo cutter enabled
 (`MMU_HAS_SERVO_CUTTER`) - the EREC-style design. Tunes `mmu_servo_cutter.cfg` -
-see [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#servo-cutter-mmu-mounted)
+see [Feature: Tip Forming](Feature-Tip-Forming.md#servo-cutter-mmu-mounted)
 for the concept.
 
 | Variable | Default | Description |
@@ -258,7 +256,7 @@ left to its upstream README alone.
 |---|---|---|
 | `purge_length_minimum` | `30` mm | Smallest blob purged, even with no color change or when run directly - primes the nozzle; roughly 2x your melt-zone length. A shorter purge, including an explicit `PURGE_LENGTH`, is raised to it |
 | `purge_length_maximum` | `150` mm | Maximum filament per single blob - Blobifier splits into multiple blobs above this |
-| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes) - leave at `0` and tune the slicer's purge volume or [`purge_volume_multiplier`](Reference-Parameters.md#purging) instead if possible |
+| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Purging.md#purge-volumes) - leave at `0` and tune the slicer's purge volume or [`purge_volume_multiplier`](Reference-Parameters.md#purging) instead if possible |
 
 ### Blob tuning
 
@@ -313,7 +311,7 @@ capable alternative.
 | Variable | Default | Description |
 |---|---|---|
 | `extruder_purge_speed` | `2` mm/s | Purge speed - as fast as possible without the extruder skipping steps (extruder current can also be raised in [`extruder_purge_current`](Reference-Parameters.md#tip-forming)) |
-| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes). `0` disables |
+| `purge_length_addition` | `0` mm | Fixed length added on top of the [purge volume Happy Hare calculates](Feature-Purging.md#purge-volumes). `0` disables |
 
 ## See also
 
@@ -324,8 +322,9 @@ capable alternative.
   adding lines and an `ABORT` button to the pause dialog with `MMU_ERROR_DIALOG`
 - [Custom Load/Unload Sequences](Custom-Load-Unload-Sequences.md) - the
   deeper override mechanism `_MMU_SEQUENCE_VARS` sits in front of
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) -
-  concept and tuning workflow for tip forming/cutting and purging
+- [Feature: Purging](Feature-Purging.md)
+- [Feature: Tip Forming](Feature-Tip-Forming.md) -
+  concept and tuning workflow for tip forming/cutting
 - [Fans & Airflow](Feature-Fan-Control.md) - generated hardware,
   parameters and the `MMU_FAN` command
 - [Purge: Blobifier](Macro-Blobifier.md) / [Tip Shaping: MMU

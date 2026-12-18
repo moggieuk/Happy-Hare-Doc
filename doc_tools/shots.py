@@ -775,7 +775,7 @@ def _feature_filament_bypass(mc, shot):
 
 def _feature_tip_forming_purging(mc, shot):
     """
-    For doc/Feature-Tip-Forming-Purging.md - the base Tip Forming / Cutting
+    For doc/Feature-Tip-Forming.md and doc/Feature-Purging.md - Tip Forming / Cutting
     and Purging screens. Both are unconditional menus (every MMU type gets
     them), so the boxturtle seed (default) needs no setup for the base
     view - servo cutter/Blobifier stay off, showing the plain form_tip/purge
@@ -1104,7 +1104,7 @@ SESSIONS = [
     {
         'name': 'feature-tip-forming-purging',
         'caption':
-        'doc/Feature-Tip-Forming-Purging.md - Tip Forming/Cutting and Purging screens',
+        'Feature-Tip-Forming.md and Feature-Purging.md - shared menu screens',
         'scenes': _feature_tip_forming_purging,
         'outdir': 'Feature-Tip-Forming-Purging',
     },
