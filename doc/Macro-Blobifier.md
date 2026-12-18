@@ -114,6 +114,26 @@ specific build's measurements, not a sensible starting point for yours.
     removed. If you used it for extra clearance, add that amount to these
     offsets instead. See [Skew & Build Envelope](Skew-Build-Envelope.md).
 
+### Purge amount
+
+Blobifier purges the [volume Happy Hare calculates](Feature-Tip-Forming-Purging.md#purge-volumes)
+for the toolchange: the purge matrix value, any material-change extra, and
+the residual filament and cut fragment left in the toolhead. Tune it with
+your slicer's purge volumes and the `purge_volume_multiplier`,
+`purge_material_change_volume` and `purge_change_min_volume`
+[parameters](Reference-Parameters.md#purging), not in Blobifier itself.
+
+Blobifier adds `purge_length_addition` to that length and raises anything
+shorter than `purge_length_minimum`, the smallest blob it makes. Run directly
+as `BLOBIFIER`, with no toolchange under way, it purges `purge_length_minimum`;
+`BLOBIFIER PURGE_LENGTH=50` purges a set length, and
+[`MMU_TEST_PURGE`](Reference-Commands.md#mmu_test_purge) purges what a real
+toolchange would. The console reports the length and volume in the same form
+as `_MMU_PURGE`, for example `BLOBIFIER: Purging 83.2mm of filament (200.0mm³)`,
+then `BLOBIFIER: Purged ...` once the blobs are done. The first line also notes
+a `purge_length_addition`, an explicit `PURGE_LENGTH`, or a purge raised to
+`purge_length_minimum`.
+
 ### Parking, temperature and synchronization
 
 `BLOBIFIER_PARK` requires XYZ homing. It requires completed quad gantry leveling
