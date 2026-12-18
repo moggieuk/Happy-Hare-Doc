@@ -6,26 +6,28 @@ Before unloading, filament needs a clean tip that can pass back through the
 filament path without catching. You can shape it with controlled extrusion,
 retraction and cooling, or cut it with a toolhead cutter. Choose one method
 for the toolhead; [purging](Feature-Purging.md) after the next load is a
-separate choice.
+separate choice. Happy Hare-controlled tip forming is optional: the slicer
+can form tips during prints instead. Choose independently who handles tips
+and who handles purging; you can use the slicer for either or both.
 
 <p align="center">
   <img src="Feature-Tip-Forming-Purging/good_tips.png" alt="Well-formed filament tips, free of blobs or hairs" width="30%">
 </p>
 
-### Available macros
+### Available methods
 
-These toolhead methods are selected through `form_tip_macro` and run before
-filament is unloaded from the toolhead:
+Choose slicer-controlled tip forming or a Happy Hare macro. The macro options
+use `form_tip_macro` and run before filament is unloaded from the toolhead:
 
 | Method | Guide | When to choose it |
 |---|---|---|
+| Slicer | [Slicer-controlled setup](#slicer-controlled-tip-forming) | Let the slicer form tips during prints; optionally keep a Happy Hare macro for standalone unloads. |
 | `_MMU_FORM_TIP` | [Tip Shaping: Forming](Macro-Tip-Forming.md) | Shape the tip using filament movement; tune it for your hotend and filament. |
 | `_MMU_CUT_TIP` | [Tip Shaping: Toolhead Cutting](Macro-Toolhead-Tip-Cutting.md) | Use a toolhead blade instead of relying on a formed tip. |
 | Your own macro | [Custom macro interface](#custom-tip-macro-interface) | Adapt a forming or cutting sequence to your hardware. |
 
-Alternatively, let the slicer form tips during prints. Happy Hare can still
-use a standalone macro outside a print. Do not enable both methods for the
-same unload.
+Use one tip-forming method for each unload so the filament is not shaped twice.
+Slicer-specific settings are covered in [Slicer Setup](Slicer-Setup.md#slicer-tip-forming).
 
 ### Optional trimming at the MMU
 
@@ -70,7 +72,7 @@ method in menuconfig, then tune its macro variables in `mmu_macro_vars.cfg`.
 
 | Parameter | Purpose |
 |---|---|
-| `form_tip_macro` | Macro used before unload: `_MMU_FORM_TIP`, `_MMU_CUT_TIP`, or your own. |
+| `form_tip_macro` | Macro used before unload: `_MMU_FORM_TIP`, `_MMU_CUT_TIP`, or your own. Blank disables Happy Hare's standalone forming/cutting. |
 | `force_form_tip_standalone` | `1` uses the selected macro during prints too; disable slicer tip forming. With `0`, the slicer handles in-print tips. |
 | `slicer_tip_park_pos` | Distance in mm from the nozzle to the tip left by slicer tip forming. Required when the slicer owns this step. |
 | `extruder_form_tip_current` | Extruder current percentage during the macro; `100` disables the boost. |
@@ -87,6 +89,34 @@ extruder_form_tip_current: 100
 `sync_form_tip` controls whether the MMU assists the extruder during forming;
 see [Sync-Feedback Buffer](Feature-Sync-Feedback-Buffer.md). Toolhead cutters
 also depend on accurate [toolhead dimensions](Calibration-Toolhead.md).
+
+### Slicer-controlled tip forming
+
+In menuconfig's **Tip Forming / Cutting** menu, choose **None / slicer only**
+for **Happy Hare tip forming/cutting method**. This leaves `form_tip_macro`
+blank and turns off **Happy Hare controlled in-print tip forming/cutting**:
+
+```ini
+form_tip_macro: ''
+force_form_tip_standalone: 0
+```
+
+Also set `slicer_tip_park_pos` in `mmu.cfg` (**Slicer tip park pos** in
+menuconfig) to the actual distance in mm from the nozzle to the filament tip
+after the slicer finishes forming it. Happy Hare needs this to complete the
+unload; leaving the default `0` does not describe a parked tip. Match the
+slicer's parking position rather than copying a value from another printer.
+See [Slicer Setup: Slicer Tip Forming](Slicer-Setup.md#slicer-tip-forming) for
+the slicer settings; its instructions for **turning off** tip forming apply
+only when Happy Hare owns that step.
+
+With no `form_tip_macro`, Happy Hare does no forming outside a print either.
+If you want slicer forming during prints **and** Happy Hare forming for
+standalone unloads, retain `form_tip_macro: _MMU_FORM_TIP` and set
+`force_form_tip_standalone: 0`; still configure `slicer_tip_park_pos`.
+`extruder_form_tip_current` and `sync_form_tip` apply when the Happy Hare macro
+runs, not to the slicer's own forming moves. Leave the purge settings as
+chosen independently on [Purging](Feature-Purging.md).
 
 ### Toolhead cutter (`_MMU_CUT_TIP`)
 
