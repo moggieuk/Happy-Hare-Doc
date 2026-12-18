@@ -109,7 +109,9 @@ command_reference: fetch-source  ## Regenerate command reference docs
 # rebuilds on every source change, so this is the one to leave running while
 # writing a page. Reads mkdocs.yml at the repo root. Needs no Happy-Hare source -
 # it only renders the doc/*.md and images already committed in this repo.
+# Start with a clean cache to avoid stale page references after branch changes.
 docs: $(VENV_READY_STAMP)  ## Serve docs with live reload
+	$(Q)rm -rf .cache
 	$(Q)"$(VENV)/bin/zensical" serve
 
 # Builds the static site into ./site - what actually gets published (and what

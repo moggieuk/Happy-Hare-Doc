@@ -73,15 +73,21 @@ root (`docs_dir: doc`) - not with mkdocs itself, though the config file keeps th
 `mkdocs.yml` name and format because Zensical reads it natively.
 
 ```bash
-make docs          # build + serve with live reload at http://127.0.0.1:8000 - for writing
+make docs          # clear cache + serve with live reload at http://127.0.0.1:8000
 make docs_build    # one-shot static build into ./site
 make docs_preview   # serve the already-built ./site as plain static files - for a final
                     # check before publishing, since that's what a static host actually does
 ```
 
-Zensical's incremental build cache is early and has been seen to miss a real content
-change - a page rendering as if from an older edit, with no warning. If a rebuild ever
-looks stale, drop the cache once rather than debugging the content:
+`make docs` removes the generated `.cache/` directory before starting the preview
+server. Zensical's incremental cache can retain stale page references
+after switching branches or moving pages and report "page does not exist" for
+files that are present. Live reload remains incremental during the preview session;
+stop and restart `make docs` if the problem recurs while it is running. Clearing
+the directory immediately before `serve` also avoids reusing cache entries from
+a preceding `build --clean`, which can still produce these warnings in `serve`.
+
+For other build commands, clear the cache manually if output looks stale:
 
 ```bash
 ./venv/bin/zensical build --clean
