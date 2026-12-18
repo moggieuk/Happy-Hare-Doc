@@ -192,7 +192,7 @@ for the concept.
 | `servo_open_angle` | `10`° | Angle that opens the cutter and moves the bowden clear |
 | `servo_duration` | `1.5` s | Duration of the PWM pulse train that activates the servo |
 | `servo_idle_time` | `1.8` s | Time allowed for the servo to actually reach position |
-| `feed_length` | `48` mm | Distance from the gate parking position to the blade - `58` for ERCF v1.1, `48` for ERCF v2/most others |
+| `blade_pos` | `35` mm | Blade position relative to the gate homing endstop, positive toward the toolhead; homes first, then positions at `blade_pos + cut_length`. Measure for your cutter; see [calibration and migration](Macro-Servo-Cutter.md#macro-variables) |
 | `cut_length` | `10` mm | Amount of filament cut |
 | `cut_attempts` | `1` | Attempts before reporting a cut failure |
 

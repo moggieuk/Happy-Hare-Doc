@@ -21,7 +21,7 @@ for how it fits alongside whichever tip-forming method is active.
 
 `SERVO_CUTTER_ACTION`, defined in `mmu_servo_cutter.cfg`, is a post-unload
 macro, not a `form_tip_macro`. After the filament parks in the gate, it opens
-the cutter, feeds the tip to the blade, cuts it, pulls the filament away from
+the cutter, homes the filament at the gate and feeds the tip past the blade, cuts it, pulls the filament away from
 the blade, then parks it in the gate again. It fires a `filament_cut` event
 ([Feature: Statistics & Consumption Counters](Feature-Statistics-Counters.md#consumption-counters)
 can count these). Unlike most of the macros on this site, enabling the
@@ -67,15 +67,17 @@ attach the action hook automatically; configure
 This example starts with the same toolchange and macro retractions as the
 cutter-inside-extruder animation, without a blade in the toolhead. The
 cone and fine hair stay on the tip as it unloads to the MMU. It then follows the servo-cutter
-macro using a 48mm feed length, 10mm cut length and one cut attempt. The cutter
-opens to move the Bowden aside before feeding. It cuts the 10mm tip, plus the schematic formed nose, then makes a 1mm rip
+macro using a 35mm blade position, 10mm cut length and one cut attempt. The
+illustrative gate parking position is -13mm from the gate homing endstop. The
+cutter opens to move the Bowden aside, then homes the filament at that endstop
+before positioning the tip at 35 + 10 = 45mm toward the toolhead. It cuts the 10mm tip, plus the schematic formed nose, then makes a 1mm rip
 retract to separate the remaining filament from the blade. Gate parking follows
 your configured unload method. Movement is slowed for visibility; the falling
 offcut and blade-clearance stroke are illustrative. After the old tip is
 discarded, the animation continues with the next filament loading and purging.
 
 <div data-hh-animation="servo-cutter">
-  <p>After unloading to the MMU, open the cutter, feed the old tip past the blade,
+  <p>After unloading to the MMU, open the cutter, home at the gate, feed the old tip past the blade,
   close the cutter and then retract 1mm. Record the cut, restore the start-of-Bowden
   filament state, park in the gate again and wait for motion to finish.</p>
 </div>
@@ -83,7 +85,7 @@ discarded, the animation continues with the next filament loading and purging.
 ### Macro variables
 
 <p align="center">
-  <img src="Macro-Servo-Cutter/servo-cutter.png" alt="menuconfig: Servo cutter at MMU (_MMU_SERVO_CUTTER) screen, showing servo angles/timing and feed/cut length settings" width="85%">
+  <img src="Macro-Servo-Cutter/servo-cutter.png" alt="menuconfig: Servo cutter at MMU (_MMU_SERVO_CUTTER) screen, showing servo angles/timing and blade position and cut length settings" width="85%">
 </p>
 
 `_MMU_SERVO_CUTTER_VARS` in `mmu_macro_vars.cfg`, reachable from
@@ -93,9 +95,14 @@ MMU?** is enabled under **Tip Forming / Cutting**. Full variable table:
 [Macro Variables: Servo cutter,
 MMU-mounted](Reference-Macro-Vars.md#servo-cutter-mmu-mounted-_mmu_servo_cutter_vars).
 
-`feed_length` - the distance from the gate parking position to the blade -
-is the one setting worth calibrating carefully rather than guessing: `48`mm
-covers ERCF v2 and most other designs, `58`mm is the ERCF v1.1 value.
+`blade_pos` is the blade position relative to the **gate homing endstop**,
+positive toward the toolhead. Its default is `35`mm; measure it for your
+cutter rather than assuming the default fits. The macro homes first, then
+positions the filament at `blade_pos + cut_length`.
+
+When migrating an existing `feed_length` setting, convert its parking-based
+distance using `blade_pos = feed_length + gate_parking_distance`. For example,
+`feed_length = 48`mm and `gate_parking_distance = -13`mm give `blade_pos = 35`mm.
 
 ## See also
 

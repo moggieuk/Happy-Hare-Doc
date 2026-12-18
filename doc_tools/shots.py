@@ -961,7 +961,7 @@ def _macro_servo_cutter(mc, shot):
 
     mc.enter('Macro Variables')
     mc.enter('(_MMU_SERVO_CUTTER)')
-    shot('servo-cutter')  # servo angles/timing + feed/cut length and attempts
+    shot('servo-cutter')  # servo angles/timing + blade position, cut length and attempts
 
 
 def _macro_blobifier(mc, shot):
