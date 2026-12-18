@@ -70,10 +70,11 @@ cone and fine hair stay on the tip as it unloads to the MMU. It then follows the
 macro using a 35mm blade position, 10mm cut length and one cut attempt. The
 illustrative gate parking position is -13mm from the gate homing endstop. The
 cutter opens to move the Bowden aside, then homes the filament at that endstop
-before positioning the tip at 35 + 10 = 45mm toward the toolhead. It cuts the 10mm tip, plus the schematic formed nose, then makes a 1mm rip
+before positioning the tip at 35 + 10 = 45mm toward the toolhead. Closing cuts the 10mm tip, plus the schematic formed nose, and realigns the
+Bowden with the MMU. The servo stays closed during the subsequent 1mm rip
 retract to separate the remaining filament from the blade. Gate parking follows
 your configured unload method. Movement is slowed for visibility; the falling
-offcut and blade-clearance stroke are illustrative. After the old tip is
+offcut and servo linkage are illustrative. After the old tip is
 discarded, the animation continues with the next filament loading and purging.
 
 <div data-hh-animation="servo-cutter">

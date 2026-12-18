@@ -381,6 +381,7 @@ For a nine-tool setup, a flat `PURGE_VOLUMES=70` fills every transition
 between different tools with `140`mm³:
 
 ```{.text .console-command}
+MMU_SLICER_TOOL_MAP NUM_SLICER_TOOLS=9 PURGE_VOLUMES=70
 MMU_SLICER_TOOL_MAP PURGE_MAP=1
 ```
 
