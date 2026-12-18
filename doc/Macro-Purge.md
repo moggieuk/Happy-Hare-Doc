@@ -57,8 +57,8 @@ nozzle is over a suitable bucket before the macro runs.
   Hare calculates. Leave at `0` unless purges are consistently too short.
 
 The macro reports the length and volume it purges, for example
-`Purging 41.6mm of filament (100.0mm³)`. Full
-detail: [Macro Variables: Reference
+`Purging 41.6mm of filament (100.0mm³)`, then `Purged ...` once it is done.
+Full detail: [Macro Variables: Reference
 purge](Reference-Macro-Vars.md#reference-purge-_mmu_purge_vars).
 
 ## See also

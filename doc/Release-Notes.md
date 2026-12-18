@@ -351,7 +351,9 @@ recording playback also work without it.
 - **Blobifier purge amount:** Blobifier now purges the volume Happy Hare
   calculates, so it always includes toolhead residual filament and the cut
   fragment, and no longer purges a fixed 150mm when the slicer passes no purge
-  volumes. Its `purge_length`, `purge_length_modifier` and
+  volumes. A load to an unknown tool or the bypass no longer purges the largest
+  value in the purge matrix, and purge lengths are no longer rounded up to a
+  whole mm. Its `purge_length`, `purge_length_modifier` and
   `include_extruder_residual` variables are removed; the installer moves a
   `purge_length_modifier` to the new `purge_volume_multiplier`. `_MMU_PURGE`'s
   `variable_extra_purge_length` is renamed `variable_purge_length_addition`.
