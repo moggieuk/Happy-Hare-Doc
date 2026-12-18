@@ -19,15 +19,17 @@ for how it fits alongside whichever tip-forming method is active.
 
 ## Where it's applied
 
-Defined in `mmu_servo_cutter.cfg` as `SERVO_CUTTER_ACTION` - after the
-filament parks in the gate, it advances the filament, activates the cutter,
-then parks again, firing a `filament_cut` event
+`SERVO_CUTTER_ACTION`, defined in `mmu_servo_cutter.cfg`, is a post-unload
+macro, not a `form_tip_macro`. After the filament parks in the gate, it opens
+the cutter, feeds the tip to the blade, cuts it, pulls the filament away from
+the blade, then parks it in the gate again. It fires a `filament_cut` event
 ([Feature: Statistics & Consumption Counters](Feature-Statistics-Counters.md#consumption-counters)
 can count these). Unlike most of the macros on this site, enabling the
 capability in menuconfig does **not** wire this one up automatically - the
 Kconfig prompt's own help text says as much ("after enabling this be sure to
 edit Macro variables"). Add it as a
-[post-unload extension hook](Macro-Sequence.md) yourself:
+[post-unload extension hook](Macro-Sequence.md) in `_MMU_SEQUENCE_VARS` in
+`mmu_macro_vars.cfg`:
 
 ```ini
 variable_user_post_unload_extension : 'SERVO_CUTTER_ACTION'

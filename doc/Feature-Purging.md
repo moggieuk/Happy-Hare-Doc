@@ -407,8 +407,10 @@ gcode:
 ## Printer variables exposed
 
 The custom macro interface above lists the volume inputs. `printer.mmu.slicer_purge`
-indicates slicer-controlled purging, and `printer.mmu.action` reports `Purging`
-while a standalone purge runs. See [Printer Variables: extruder / filament
+is the numeric purge volume supplied through `MMU_CHANGE_TOOL SLICER_PURGE=`,
+in mm³, or `-1` when that argument is omitted. It is not a flag indicating
+who controls purging; do not use its truth value to decide whether to purge.
+`printer.mmu.action` reports `Purging` while a standalone purge runs. See [Printer Variables: extruder / filament
 remaining](Reference-Printer-Variables.md#extruder-filament-remaining) for
 residual filament and cut-fragment tracking.
 

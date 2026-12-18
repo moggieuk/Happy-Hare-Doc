@@ -126,8 +126,12 @@ your slicer's purge volumes and the `purge_volume_multiplier`,
 
 Blobifier adds `purge_length_addition` to that length and raises anything
 shorter than `purge_length_minimum`, the smallest blob it makes. Run directly
-as `BLOBIFIER`, with no toolchange under way, it purges `purge_length_minimum`;
-`BLOBIFIER PURGE_LENGTH=50` purges a set length, and
+as `BLOBIFIER`, outside a load or toolchange, Happy Hare's suggested volume is
+zero, so it purges the larger of `purge_length_addition` and
+`purge_length_minimum`. With the default addition of `0`, that is the minimum;
+with a 60mm addition and 30mm minimum, it purges 60mm.
+`BLOBIFIER PURGE_LENGTH=50` overrides the calculated length and addition,
+but is still raised to `purge_length_minimum` if necessary.
 [`MMU_TEST_PURGE`](Reference-Commands.md#mmu_test_purge) purges what a real
 toolchange would. The console reports the length and volume in the same form
 as `_MMU_PURGE`, for example `BLOBIFIER: Purging 83.2mm of filament (200.0mm³)`,

@@ -14,16 +14,27 @@ separate choice.
 
 ### Available macros
 
+These toolhead methods are selected through `form_tip_macro` and run before
+filament is unloaded from the toolhead:
+
 | Method | Guide | When to choose it |
 |---|---|---|
 | `_MMU_FORM_TIP` | [Tip Shaping: Forming](Macro-Tip-Forming.md) | Shape the tip using filament movement; tune it for your hotend and filament. |
 | `_MMU_CUT_TIP` | [Tip Shaping: Toolhead Cutting](Macro-Toolhead-Tip-Cutting.md) | Use a toolhead blade instead of relying on a formed tip. |
-| `SERVO_CUTTER_ACTION` | [Tip Shaping: MMU Cutting](Macro-Servo-Cutter.md) | Trim the tip after unloading to the MMU; this supplements the toolhead method. |
 | Your own macro | [Custom macro interface](#custom-tip-macro-interface) | Adapt a forming or cutting sequence to your hardware. |
 
 Alternatively, let the slicer form tips during prints. Happy Hare can still
 use a standalone macro outside a print. Do not enable both methods for the
 same unload.
+
+### Optional trimming at the MMU
+
+[Tip Shaping: MMU Cutting](Macro-Servo-Cutter.md) describes a separate,
+post-unload operation. Its `SERVO_CUTTER_ACTION` macro feeds the already-unloaded
+tip into an MMU-mounted cutter, cuts it off, then parks the filament in the gate
+again. Connect it through `user_post_unload_extension`, not `form_tip_macro`.
+It supplements the selected toolhead method: the tip must still travel out of
+the toolhead and back to the MMU before this cutter can trim it.
 
 ## Hardware Setup
 
@@ -43,8 +54,9 @@ Open menuconfig's **Tip Forming / Cutting** menu:
 ### Servo Cutter (MMU-mounted)
 
 An MMU-end cutter (the classic EREC design, or similar) trims the tip
-*after* unload, rather than replacing tip forming - you still want
-`form_tip_macro: _MMU_FORM_TIP` so a decent tip exists going into the cut.
+*after* unload. Keep the toolhead method that prepares the tip for that
+journey, normally `form_tip_macro: _MMU_FORM_TIP`; the MMU cutter is a
+separate post-unload extension.
 Enabling it under **Tip Forming / Cutting** adds a servo pin prompt and
 generates `[mmu_servo cut_servo]` in `mmu.cfg`; its own tuning (open/close
 angles, feed/cut length, cut attempts) lives in `mmu_macro_vars.cfg`'s
