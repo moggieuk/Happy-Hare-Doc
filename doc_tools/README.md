@@ -288,6 +288,10 @@ Then exercise the real sessions with `--output-root` before replacing published
 images. `--outdir` remains the fallback for sessions without a per-page folder;
 `--output-root` redirects the per-page folders too.
 
+The `feature-tip-forming-purging` session serves both `Feature-Tip-Forming.md`
+and `Feature-Purging.md`. It retains the shared `Feature-Tip-Forming-Purging/`
+image directory so existing screenshots and capture commands remain valid.
+
 ## Seeds — which machine the screenshots show
 
 Every session starts from a config. Without one the screens show Custom Design / Not

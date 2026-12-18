@@ -14,7 +14,7 @@ Enable **Have servo cutter at MMU?** under menuconfig's **Tip Forming /
 Cutting** screen, wire the servo pin, and tune it below. You'll still need
 the physical build/wiring instructions from [EREC's own project
 page](https://github.com/kevinakasam/ERCF_Filament_Cutter). See [Feature:
-Tip Forming and Purging](Feature-Tip-Forming-Purging.md#servo-cutter-mmu-mounted)
+Tip Forming](Feature-Tip-Forming.md#servo-cutter-mmu-mounted)
 for how it fits alongside whichever tip-forming method is active.
 
 ## Where it's applied
@@ -33,25 +33,9 @@ edit Macro variables"). Add it as a
 variable_user_post_unload_extension : 'SERVO_CUTTER_ACTION'
 ```
 
-## Animation
+## Configuration
 
-This example starts with the same toolchange and macro retractions as the
-cutter-inside-extruder animation, without a blade in the toolhead. The
-cone and fine hair stay on the tip as it unloads to the MMU. It then follows the servo-cutter
-macro using a 48mm feed length, 10mm cut length and one cut attempt. The cutter
-opens to move the Bowden aside before feeding. It cuts the 10mm tip, plus the schematic formed nose, then makes a 1mm rip
-retract to separate the remaining filament from the blade. Gate parking follows
-your configured unload method. Movement is slowed for visibility; the falling
-offcut and blade-clearance stroke are illustrative. After the old tip is
-discarded, the animation continues with the next filament loading and purging.
-
-<div data-hh-animation="servo-cutter">
-  <p>After unloading to the MMU, open the cutter, feed the old tip past the blade,
-  close the cutter and then retract 1mm. Record the cut, restore the start-of-Bowden
-  filament state, park in the gate again and wait for motion to finish.</p>
-</div>
-
-## Enabling the MMU cutter
+### Enabling the MMU cutter
 
 Open menuconfig's **Tip Forming / Cutting --->** screen and enable **Have
 servo cutter at MMU?**, then enter the fully qualified **Cutting servo
@@ -76,7 +60,25 @@ to the MMU cutter's post-unload action. Enabling the hardware also does not
 attach the action hook automatically; configure
 `variable_user_post_unload_extension` as described above.
 
-## Configuration
+### Animation
+
+This example starts with the same toolchange and macro retractions as the
+cutter-inside-extruder animation, without a blade in the toolhead. The
+cone and fine hair stay on the tip as it unloads to the MMU. It then follows the servo-cutter
+macro using a 48mm feed length, 10mm cut length and one cut attempt. The cutter
+opens to move the Bowden aside before feeding. It cuts the 10mm tip, plus the schematic formed nose, then makes a 1mm rip
+retract to separate the remaining filament from the blade. Gate parking follows
+your configured unload method. Movement is slowed for visibility; the falling
+offcut and blade-clearance stroke are illustrative. After the old tip is
+discarded, the animation continues with the next filament loading and purging.
+
+<div data-hh-animation="servo-cutter">
+  <p>After unloading to the MMU, open the cutter, feed the old tip past the blade,
+  close the cutter and then retract 1mm. Record the cut, restore the start-of-Bowden
+  filament state, park in the gate again and wait for motion to finish.</p>
+</div>
+
+### Macro variables
 
 <p align="center">
   <img src="Macro-Servo-Cutter/servo-cutter.png" alt="menuconfig: Servo cutter at MMU (_MMU_SERVO_CUTTER) screen, showing servo angles/timing and feed/cut length settings" width="85%">
@@ -95,7 +97,7 @@ covers ERCF v2 and most other designs, `58`mm is the ERCF v1.1 value.
 
 ## See also
 
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#servo-cutter-mmu-mounted) -
+- [Feature: Tip Forming](Feature-Tip-Forming.md#servo-cutter-mmu-mounted) -
   how this fits alongside tip forming/cutting
 - [Macro Variables: Servo cutter, MMU-mounted](Reference-Macro-Vars.md#servo-cutter-mmu-mounted-_mmu_servo_cutter_vars) -
   every `_MMU_SERVO_CUTTER_VARS` setting in full

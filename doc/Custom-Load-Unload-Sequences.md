@@ -108,7 +108,7 @@ steps carry extruder overshoot and the gate-homing buffer forward internally,
 so the shipped G-code sequence parks at the same position as the built-in path.
 Custom macros receive a positive `PARK_POS` after standalone tip forming, and
 can pass `CUT_FRAGMENT` to `_MMU_STEP_UNLOAD_TOOLHEAD` for
-[unload validation](Feature-Tip-Forming-Purging.md#unload-validation).
+[unload validation](Feature-Tip-Forming.md#unload-validation).
 
 `EXTRUDER_ONLY=1` (used for bypass operation) short-circuits both sequences
 to touch only the toolhead step, skipping the gate/bowden steps entirely.

@@ -274,7 +274,7 @@ accurate and is worth re-running.
     Treat the calibrated `toolhead_residual_filament` as a starting point,
     not a final answer - fine-tune it against a real print with
     `toolhead_ooze_reduction`, a small adjustment layered on top (see
-    [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction)
+    [Feature: Purging](Feature-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction)
     for what to look for). This should be the very last, smallest tweak -
     not a substitute for getting the dimensions above right first.
 
@@ -343,7 +343,7 @@ optional if you only have one.
 Once the dimensions and residual filament are calibrated, start
 `toolhead_ooze_reduction` at `0` and make small adjustments during a real
 print. Positive values shorten the load; negative values lengthen it.
-Follow the [ooze-tuning procedure](Feature-Tip-Forming-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction)
+Follow the [ooze-tuning procedure](Feature-Purging.md#toolhead-calibration-and-toolhead_ooze_reduction)
 to distinguish blobs from gaps of the wipe tower and save
 the final setting.
 
@@ -421,7 +421,7 @@ temperature defaults.
 - [Command Reference: `MMU_CALIBRATE_TOOLHEAD`](Reference-Commands.md#mmu_calibrate_toolhead)
 - [Command Reference: `MMU_UNLOAD`](Reference-Commands.md#mmu_unload)
 - [Toolchange Movement](Toolchange-Movement.md)
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)
+- [Feature: Purging](Feature-Purging.md)
 - [Printer Variables](Reference-Printer-Variables.md#core-state)
 
 ---

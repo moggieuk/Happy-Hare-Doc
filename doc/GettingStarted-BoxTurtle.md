@@ -483,7 +483,7 @@ your first multi-material print: how purging between colors happens.
   Simple](Macro-Purge.md) (prints a purge line) or [Purge:
   Blobifier](Macro-Blobifier.md) (a dedicated purge/park station, more
   capable but its own hardware). See [Purging without a wipe
-  tower](Feature-Tip-Forming-Purging.md#purging-without-a-wipe-tower) for
+  tower](Feature-Purging.md#purging-without-a-wipe-tower) for
   how to disable the slicer's tower and hand purging over to Happy Hare.
 
 Either way, the toolchange parking positions and movement (retraction,

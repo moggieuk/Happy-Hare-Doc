@@ -221,7 +221,7 @@ Errors inside these macros appear as `Error running {MACRO}: {message}`.
 | Message | Needs | What happened | What to try |
 |---|---|---|---|
 | `Filament tip forming macro '{m}' not found` | any | `form_tip_macro` names a macro that doesn't exist. | Fix `form_tip_macro` in `mmu_parameters.cfg`. |
-| `Tip forming performed by slicer but 'slicer_tip_park_pos' not set` | any | *Error, no pause.* The slicer formed the tip but Happy Hare doesn't know where it was left. | Set `slicer_tip_park_pos` (see [Tip Forming and Purging](Feature-Tip-Forming-Purging.md)). |
+| `Tip forming performed by slicer but 'slicer_tip_park_pos' not set` | any | *Error, no pause.* The slicer formed the tip but Happy Hare doesn't know where it was left. | Set `slicer_tip_park_pos` (see [Tip Forming](Feature-Tip-Forming.md)). |
 | `Warning: output_park_pos was reported as 0mm ...`, `Warning: park_pos ({n}mm) cannot be greater than 'toolhead_extruder_to_nozzle' ...` or `Warning: Calculated filament remaining after cut is negative ...` | Toolhead cutter | *Warning.* The cut position the macro reported doesn't make sense. | Check the cutter macro's settings and `toolhead_extruder_to_nozzle` (see [Toolhead Cutting](Macro-Toolhead-Tip-Cutting.md)). |
 | `Warning: Printer part fan is not defined. Ignoring 'toolchange_use_fan' option` | any | *Error, no pause.* Fan assist is on but there is no part cooling fan. The setting is `toolchange_fan_assist` in `mmu_macro_vars.cfg`. | Turn off `toolchange_fan_assist`, or set `toolchange_fan_name`. |
 | `The value 'mmu_gantry_servo' is not valid for SERVO` | Toolhead cutter | The gantry servo is enabled but `[mmu_servo mmu_gantry_servo]` isn't configured. | Configure the servo or turn off `gantry_servo_enabled`. |

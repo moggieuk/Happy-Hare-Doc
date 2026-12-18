@@ -161,7 +161,8 @@ nav:
       - Statistics & Consumption Counters: Feature-Statistics-Counters.md
       - Sync-Feedback Buffer: Feature-Sync-Feedback-Buffer.md
       - Telemetry: Feature-Telemetry.md
-      - Tip Forming and Purging: Feature-Tip-Forming-Purging.md
+      - Tip Forming: Feature-Tip-Forming.md
+      - Purging: Feature-Purging.md
   - Macros:
       - Macro Customization: Macro-Customization.md
       - Print Start/End: Macro-Print-Start-End.md

@@ -286,7 +286,7 @@ it doesn't behave as expected.
 - [Gear Rotation Distance Calibration](Calibration-Gear.md) - It's worthwhile manually calibrating the gear stepper rotation 
   distance to fine tune out-of-the-box defaults as BMG extruder gear manufacturing tolerances do matter, affecting accuracy. 
   As the Tradrack uses a single BMG gear for all gates, it only needs to be calibrated once.
-- [Tip Forming and Purge](Feature-Tip-Forming-Purging.md) to get your Tradrack ready for printing
+- [Tip Forming](Feature-Tip-Forming.md) and [Purging](Feature-Purging.md) to get your Tradrack ready for printing
 - Install [KlipperScreen (Happy Hare edition)](KlipperScreen.md) if you
   want a touchscreen front end, or drive everything from [Mainsail /
   Fluidd](Mainsail-Fluidd-Integration.md) — either works, and both are

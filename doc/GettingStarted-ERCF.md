@@ -369,7 +369,7 @@ it's much easier to diagnose now than mid-print; see [Operation: Debugging Probl
 it doesn't behave as expected.
 
 ## What Next? 
-- [Tip Forming and Purge](Feature-Tip-Forming-Purging.md) to get your ERCF ready for printing
+- [Tip Forming](Feature-Tip-Forming.md) and [Purging](Feature-Purging.md) to get your ERCF ready for printing
 - Install [KlipperScreen (Happy Hare edition)](KlipperScreen.md) if you
   want a touchscreen front end, or drive everything from [Mainsail /
   Fluidd](Mainsail-Fluidd-Integration.md) — either works, and both are

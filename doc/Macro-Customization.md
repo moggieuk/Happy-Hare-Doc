@@ -102,7 +102,9 @@ Full reference table (with each one's default and a one-line description):
 [Parameters: Macros](Reference-Parameters.md#macros) (`form_tip_macro`/`purge_macro`
 are in that page's [Tip forming](Reference-Parameters.md#tip-forming)/
 [Purging](Reference-Parameters.md#purging) sections instead, alongside their other
-settings).
+settings). For the input/output contracts and custom examples, see the
+[tip macro interface](Feature-Tip-Forming.md#custom-tip-macro-interface) and
+[purge macro interface](Feature-Purging.md#custom-purge-macro-interface).
 
 !!! warning "Important"
     Before replacing any of these, read the macro you're replacing and the

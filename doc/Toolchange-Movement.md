@@ -157,7 +157,7 @@ outright is simpler in some ways - either at the MMU itself (via the
 `_MMU_POST_UNLOAD` callback), or more commonly with a toolhead-mounted
 cutter (a blade on a servo, or the toolhead pressing filament against a pin,
 itself sometimes servo-actuated). See
-[Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md) for the
+[Feature: Tip Forming](Feature-Tip-Forming.md) for the
 cutter hardware itself.
 
 **Cutting the tip, parking over a dedicated area (often a purge bucket)
@@ -170,8 +170,9 @@ filament loads, before returning to the wipe tower
 **Cutting the tip, with a separate initial park at the cutter and a
 second park at the purge bucket** - the initial toolchange park is a 1mm
 z-hop to the cutter pin; after cutting, `post_form_tip_position` moves to
-the purge bucket for the rest of the toolchange (a
-`variable_user_post_load_extension` hook would typically purge/wipe here).
+the purge bucket for the rest of the toolchange. The selected
+[`purge_macro`](Feature-Purging.md#parameter-setup) purges and wipes there
+after loading.
 
 <img src="Toolchange-Movement/parking_example_4.png" alt="Example 4: cutting tip, two park positions" width="900">
 
@@ -277,7 +278,8 @@ so it always ends up the intended height above any printed object.
 ## See also
 
 - [Slicer Setup](Slicer-Setup.md)
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)
+- [Feature: Purging](Feature-Purging.md)
+- [Feature: Tip Forming](Feature-Tip-Forming.md)
 - [Custom Load/Unload Sequences](Custom-Load-Unload-Sequences.md)
 - [Macro: Sequence](Macro-Sequence.md) - the menuconfig view of these same
   settings, plus the load/unload extension hooks this page only mentions in

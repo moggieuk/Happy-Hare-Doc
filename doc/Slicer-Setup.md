@@ -283,7 +283,7 @@ to the nozzle, so any extra extrusion here just blobs:
 </p>
 
 Unless using a dedicated purge system instead (see
-[Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)), leave
+[Feature: Purging](Feature-Purging.md)), leave
 the slicer's wipe tower enabled - it's usually on by default:
 
 <p align="center">
@@ -301,7 +301,7 @@ the slicer's wipe tower enabled - it's usually on by default:
 ### Turning off the slicer wipe tower
 
 Switching to a custom purge system (see
-[Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)) just
+[Feature: Purging](Feature-Purging.md)) just
 needs the **enable wipe tower** option un-toggled - every tip-forming
 setting above stays the same either way.
 
@@ -366,7 +366,8 @@ real generated file is the reliable way to confirm it.
 
 ## See also
 
-- [Feature: Tip Forming and Purging](Feature-Tip-Forming-Purging.md)
+- [Feature: Tip Forming](Feature-Tip-Forming.md)
+- [Feature: Purging](Feature-Purging.md)
 - [Toolchange Movement](Toolchange-Movement.md)
 - [Macro: Print Start/End](Macro-Print-Start-End.md) - the
   `MMU_START_SETUP`/`MMU_START_LOAD_INITIAL_TOOL`/`MMU_END` settings this
