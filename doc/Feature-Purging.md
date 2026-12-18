@@ -354,15 +354,34 @@ matrix, `MMU_SLICER_TOOL_MAP PURGE_VOLUMES=...` directly, or
     configured matrix into the g-code even with the tower itself off. Leave
     it disabled from the start and there's no matrix to edit at all.
 
+`PURGE_VOLUMES` accepts four formats, with values in mm³ and `N` equal to
+`NUM_SLICER_TOOLS`:
+
+| Number of values | Meaning |
+|---|---|
+| `1` | One contribution used for both tools; `70` gives `140` per transition |
+| `N` | One contribution per tool; add the outgoing and incoming tools' values |
+| `2×N` | `N` outgoing/unload contributions followed by `N` incoming/load contributions; add the selected pair |
+| `N×N` | Explicit transition totals, one row per incoming tool and one column per outgoing tool |
+
+For example, with three tools:
+
 ```text
-MMU_SLICER_TOOL_MAP PURGE_VOLUMES=70                                    # One value for every transition
-MMU_SLICER_TOOL_MAP PURGE_VOLUMES=70,70,70,70,70,70,70,70,70            # N values - one per tool's "to" column
-MMU_SLICER_TOOL_MAP PURGE_VOLUMES=70,70,70,...                         # NxN (or 2xN, see Command Reference) - full matrix
+MMU_SLICER_TOOL_MAP NUM_SLICER_TOOLS=3 PURGE_VOLUMES=10,20,30
 ```
 
-A flat `PURGE_VOLUMES=70` fills every transition with the same value:
+T0 → T1 uses `10 + 20 = 30`mm³; T2 → T1 uses `30 + 20 = 50`mm³.
+A separate unload/load example is `10,20,30,40,50,60`: T0 → T1 then uses
+`10 + 50 = 60`mm³. Same-tool entries are zero. For two tools, `2×N` and
+`N×N` both contain four values; Happy Hare interprets that length as a full
+matrix. See [MMU_SLICER_TOOL_MAP](Reference-Commands.md#mmu_slicer_tool_map)
+for the command options.
+
+For a nine-tool setup, a flat `PURGE_VOLUMES=70` fills every transition
+between different tools with `140`mm³:
 
 ```{.text .console-command}
+MMU_SLICER_TOOL_MAP NUM_SLICER_TOOLS=9 PURGE_VOLUMES=70
 MMU_SLICER_TOOL_MAP PURGE_MAP=1
 ```
 

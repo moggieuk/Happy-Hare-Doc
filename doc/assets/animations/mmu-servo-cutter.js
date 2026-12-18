@@ -8,10 +8,10 @@
     ['Unload the outgoing filament', 'toolhead_extruder_to_nozzle: 72', 'Withdraw the tip to the entry sensor, keeping its cone and hair. Residual filament stays in the nozzle.'],
     ['MMU unloading filament', 'user_post_unload_extension: SERVO_CUTTER_ACTION', 'Withdraw the tip through the Bowden to the MMU. The servo-cutter macro then starts from this unloaded position.'],
     ['Open the cutter', 'servo_open_angle: 10 · servo_duration: 1.5 · servo_idle_time: 1.8', 'Move the bowden and blade together. The Bowden clears the MMU outlet and the blade reaches the ready position beside the filament path. Allow the configured servo settling time.'],
-    ['Feed the tip past the blade', 'feed_length: 48 · cut_length: 10', 'Advance 48 + 10 = 58 mm from the unloaded position, exposing the old tip beyond the cutter.'],
-    ['Close the cutter', 'servo_closed_angle: 70 · servo_duration: 1.5 · servo_idle_time: 1.8', 'Move the blade and Bowden farther left together to cut the 10 mm tip. The detached tip and hair eject to the side and fade.'],
-    ['Rip retract 1 mm', '_MMU_STEP_MOVE MOVE=-1 · cut_attempts: 1', 'After the cut, retreat 1 mm to pull the remaining filament away from the blade. The blade and Bowden stay in their cutting position during this move.'],
-    ['Return the blade and Bowden', '_MMU_EVENT EVENT="filament_cut"', 'Record one filament-cut event. Clear the blade and realign the Bowden with the MMU. The blade clearance is schematic; the servo finishes at its closed setting.'],
+    ['Home, then feed past the blade', 'blade_pos: 35 · cut_length: 10 · gate_parking_distance: -13', 'Home from the illustrative -13 mm parking position to the gate endstop, then position at 35 + 10 = 45 mm toward the toolhead.'],
+    ['Close the cutter', 'servo_closed_angle: 70 · servo_duration: 1.5 · servo_idle_time: 1.8', 'Close the servo to cut the 10 mm tip and realign the Bowden with the MMU. The detached tip and hair eject to the side and fade.'],
+    ['Rip retract 1 mm', '_MMU_STEP_MOVE MOVE=-1 · cut_attempts: 1', 'After the cut, retreat 1 mm to pull the remaining filament away from the blade. The servo stays closed, with the Bowden aligned to the MMU.'],
+    ['Record the cut', '_MMU_EVENT EVENT="filament_cut"', 'Record one filament-cut event for the consumption counter. The cutter servo remains closed; this event adds no servo movement.'],
     ['Return to the unloaded position', '_MMU_STEP_SET_FILAMENT STATE=2 · _MMU_STEP_UNLOAD_GATE', 'Retract the freshly cut end to the previous unloaded position. The exact parking movement depends on the gate configuration.'],
     ['Finish the action', 'M400', 'Wait for movement to finish. The cut tip has been discarded and the remaining filament is back at its unloaded position.']
   ];
@@ -43,13 +43,22 @@
       const x = width * 0.42, mx = x + Math.min(230, width * 0.30);
       const y = h => 350 - h * 2.8;
       const gearY = y(22) + 56 - 60, bladeY = gearY - 75;
-      const scale = 75 / 48;
+      const bladePos = 35, cutLength = 10, parkingPos = -13;
+      const parkedToBlade = bladePos - parkingPos;
+      const feedDistance = parkedToBlade + cutLength;
+      const afterRip = parkedToBlade - 1;
+      const scale = 75 / parkedToBlade;
+      // Pause at the homing endstop before the absolute positioning move.
+      const advance = t < 0.3 ? -parkingPos*t/0.3
+        : t < 0.45 ? -parkingPos
+        : -parkingPos + (bladePos + cutLength)*(t-0.45)/0.55;
       // One carriage displacement drives both the Bowden outlet and blade.
-      // Opening brings the blade to the filament edge; closing crosses it.
-      const cutProgress = i === 7 ? Math.min(1, t / 0.65) : 0;
+      // Opening clears the Bowden; closing sweeps the blade across the tip
+      // and restores Bowden alignment. No later servo return is commanded.
+      const cutProgress = i === 7 ? Math.min(1, t / 0.85) : 0;
       const carriageShift = i === 5 ? 19.4*t : i === 6 ? 19.4
-        : i === 7 ? 19.4 + 19*cutProgress : i === 8 ? 38.4 : i === 9 ? 38.4*(1-t) : 0;
-      const cut = i > 7 || (i === 7 && t >= 0.65);
+        : i === 7 ? 19.4*(1-cutProgress) : 0;
+      const cut = i > 7 || (i === 7 && cutProgress >= 0.65);
       const tube = svg.querySelector('[data-part="bowden"]');
       const filament = svg.querySelector('[data-part="bowden-filament"]');
       const feed = svg.querySelector('[data-part="feed"]');
@@ -66,7 +75,7 @@
         // One continuous path carries the additive cone and hair around the bend.
         shoulder = i === 3 ? -(y(42 + 38*t)-y(90))
           : i === 4 ? -28 + (length+28)*t : length;
-        if (i >= 6) shoulder = length - (i === 6 ? 58*scale*t : i === 7 ? (cut ? 48 : 58)*scale : i === 8 ? (48-t)*scale : i < 11 ? 47*scale : i === 11 ? 47*scale*(1-t) : 0);
+        if (i >= 6) shoulder = length - (i === 6 ? advance*scale : i === 7 ? (cut ? parkedToBlade : feedDistance)*scale : i === 8 ? (parkedToBlade-t)*scale : i < 11 ? afterRip*scale : i === 11 ? afterRip*scale*(1-t) : 0);
         if (i === 3 || (i === 4 && shoulder < 0)) feed.setAttribute('height', Math.max(0,-shoulder));
         else feed.remove();
         const start = Math.max(0, Math.min(1,shoulder/length));
@@ -87,7 +96,7 @@
           sensor.setAttribute('fill', present?'var(--hh-sensor-active)':'var(--hh-surface)');
           sensor.setAttribute('stroke',present?'var(--hh-sensor-active)':'var(--hh-metal)');
         }
-        const travel = i===3 ? -38*t : i===4 ? -38-250*t : i===6 ? -288+58*t : i===7 ? -230 : i===8 ? -230-t : i===11 ? -231-47*t : i>=12 ? -278 : i>=9 ? -231 : -288;
+        const travel = i===3 ? -38*t : i===4 ? -38-250*t : i===6 ? -288+advance : i===7 ? -288+feedDistance : i===8 ? -288+feedDistance-t : i===11 ? -288+feedDistance-1-afterRip*t : i>=12 ? -278 : i>=9 ? -231 : -288;
         for (const [part, delta] of [['mmu-gear',travel],['gear-spoke',i===3?-38*t:-38]]) {
           svg.querySelectorAll(`[data-part="${part}"]`).forEach((gear,j)=>{
             const initial=Number(gear.dataset.angle), side=j===0?-1:1;
@@ -117,15 +126,19 @@
         svg.insertAdjacentHTML('beforeend',tip(pointAt,shoulder));
       }
       if (i === 7 && cut && !loading) {
-        const eject = Math.min(1, (t-0.65)/0.35);
+        const eject = Math.min(1, (cutProgress-0.65)/0.35);
         const fall=140*eject*eject, dx=100*eject;
         const offcutX=mx+dx, end=bladeY-10*scale+fall;
         const clip=svg.dataset.sceneId+'-offcut';
         svg.insertAdjacentHTML('beforeend',`<defs><clipPath id="${clip}"><rect width="${width}" height="424"/></clipPath></defs><g data-part="offcut" opacity="${1-eject}" clip-path="url(#${clip})"><rect x="${offcutX-5}" y="${end}" width="10" height="${10*scale}" fill="var(--hh-outgoing)"/>${tip(d=>({x:offcutX,y:end+d}),0)}</g>`);
       }
-      // The blade strokes in, then clears the path before filament retracts.
-      const bladeX=mx+35.4-carriageShift;
-      svg.insertAdjacentHTML('beforeend',`<g data-part="servo-cutter"><rect class="hh-animation-structure" x="${mx+45}" y="${bladeY-49}" width="32" height="23" rx="4"/><text class="hh-animation-label" x="${mx+61}" y="${bladeY-57}" text-anchor="middle">Servo</text><path d="M${mx+61},${bladeY-37} L${bladeX+13},${bladeY}" stroke="var(--hh-metal)" stroke-width="3"/><path d="M${bladeX-8},${bladeY} l32,-5 v10 Z" fill="var(--hh-metal)"/><text class="hh-animation-label" x="${mx+88}" y="${bladeY}" dominant-baseline="middle">Blade position</text><path d="M${mx+62},${bladeY} H${mx+82}" stroke="var(--hh-border)"/></g>`);
+      // Schematic linkage: the blade sweeps across as the Bowden returns.
+      const bladeX=mx+35.4-4*carriageShift;
+      svg.insertAdjacentHTML('beforeend',`<g data-part="servo-cutter"><rect class="hh-animation-structure" x="${mx+45}" y="${bladeY-49}" width="32" height="23" rx="4"/><text class="hh-animation-label" x="${mx+61}" y="${bladeY-57}" text-anchor="middle">Servo</text><path d="M${mx+61},${bladeY-37} L${bladeX+13},${bladeY}" stroke="var(--hh-metal)" stroke-width="3"/><path d="M${bladeX-8},${bladeY} l32,-5 v10 Z" fill="var(--hh-metal)"/><text class="hh-animation-label" x="${mx+88}" y="${bladeY}" dominant-baseline="middle">Blade: +35mm</text><path d="M${mx+62},${bladeY} H${mx+82}" stroke="var(--hh-border)"/></g>`);
+      if (!loading && i >= 5) {
+        const endstopY = gearY + parkingPos*scale;
+        svg.insertAdjacentHTML('beforeend', `<path d="M${mx+8},${endstopY} H${mx+82}" stroke="var(--hh-border)"/><text class="hh-animation-label" x="${mx+88}" y="${endstopY}" dominant-baseline="middle">Gate endstop: 0mm</text>`);
+      }
       if (!loading && i>=3 && motion.moving && [3,4,6,8,11].includes(i)) {
         const down=[4,8,11].includes(i), ax=i===3?x+90:mx-130, ay=i===3?y(72):gearY;
         svg.insertAdjacentHTML('beforeend',`<path d="M${ax},${ay+(down?-18:18)} V${ay+(down?18:-18)} m-5,${down?-7:7} l5,${down?7:-7} l5,${down?-7:7}" fill="none" stroke="var(--hh-text)" stroke-width="2"/><text class="hh-animation-label" x="${ax}" y="${ay+36}" text-anchor="middle">${i===6?'Advance':i===8?'Retreat 1mm':'Unload'}</text>`);
