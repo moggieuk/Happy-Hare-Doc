@@ -113,10 +113,18 @@ and tip tests also keep their normal temperature behavior.
 
 ### Purge volumes
 
-Slicers offer purge volumes three ways - a simple per-tool unload/load
-value, a full N×N matrix for precise per-pair control, or an automatic
-pigment-percentage calculation - each a tradeoff between setup effort and
-waste:
+The purge matrix defines how much filament each tool-to-tool transition
+needs, independently of who performs the purge. It is used by the slicer's
+wipe tower and can also be passed to Happy Hare for its purge macros, including
+`_MMU_PURGE` and Blobifier. Disabling the wipe tower does not make the matrix
+irrelevant: Happy Hare uses it as the color-transition contribution to its
+suggested purge volume, then accounts for residual filament and other
+configured allowances. See [Purging without a wipe tower](#purging-without-a-wipe-tower)
+for how to supply the matrix to Happy Hare.
+
+Slicers offer three ways to define these volumes: simple per-tool unload/load
+values, a full N×N matrix for precise per-pair control, or an automatic
+pigment-percentage calculation. Each trades setup effort against filament waste:
 
 <table>
   <tr>
@@ -129,8 +137,9 @@ waste:
   </tr>
 </table>
 
-The manual and matrix options are both set directly in the slicer, with no
-Happy Hare involvement. PrusaSlicer/SuperSlicer offer the
+The manual and matrix options are configured in the slicer; Happy Hare can
+consume the resulting matrix regardless of whether the slicer performs the
+purge. PrusaSlicer/SuperSlicer offer the
 automatic option: enabling **Advanced wiping volume** (under **Printer
 Settings → Single Extruder MM Setup**) lets the slicer calculate purge
 volume from each filament's **pigment percentage** (0-1) instead of a fixed
