@@ -1,13 +1,13 @@
 # Getting Started with the LowRider MMU
 
-The LowRider is a simple, low-cost MMU with few moving parts to align. It fits beside a printer or under a filament rack, taking up very little space.
-When it changes lanes, it looks like it's thinking. That's a good reason to keep it on display.
+The LowRider MMU is designed to be a simple, relatively low-cost MMU which has fewer moving parts to align and tinker with. The idea is it can be mounted to the side of a printer or underneath a filament rack etc. and take up minimal space.<br>
+The fact that it looks interesting, like it's thinking, when in operation is also good reason to keep it out on display.
 You can build it with two to six lanes at little extra cost.
 
 The LowRider uses a servo-driven camshaft to select which filament a shared drive motor feeds.
-V2.0 uses fewer parts than V1, improves cam engagement and allows for more variation in printed part dimensions.
+V2.0 decreases part count from V1, improves CAM engagement and accommodates wider tolerances where it matters to help ensure your specific printer with its own tolerances will still print functional parts.
 
-The [Low Rider V2.0 build on Printables](https://www.printables.com/model/1592898-low-rider-mmu-v20-for-any-klipper-printer)
+The [Low Rider V2.0 build can be found on Printables](https://www.printables.com/model/1592898-low-rider-mmu-v20-for-any-klipper-printer)
 uses the **Low Rider** profile in Happy Hare. V2.0 identifies the mechanical
 design. The matching Happy Hare profile is version **1.0**.
 
@@ -17,7 +17,7 @@ design. The matching Happy Hare profile is version **1.0**.
 
 ## Before You Begin
 
-[Download the Assembly Manual](https://www.printables.com/model/1592898-low-rider-mmu-v20-for-any-klipper-printer/files) and read it thoroughly.
+[Download the Assembly Manual](https://www.printables.com/model/1592898-low-rider-mmu-v20-for-any-klipper-printer/files) and read it thoroughly.<br>
 Count the installed gates (two to six). Identify the controller, connection
 type, servo model and location of each filament sensor. Keep the controller
 pinout and a backup of your printer configuration handy.
@@ -127,10 +127,10 @@ many entry sensor pins you will see later.
 
 Under **Selector servo type**, keep **DM996** for the recommended servo.
 If you use **Not listed**, check the pulse width limits and PWM period
-against the servo manufacturer's specifications before commanding movement.
+against the servo manufacturer's specifications before commanding movement.<br>
 
-!!! warning "Pulse width for other servos"
-    Incorrect pulse widths can cause the servo to stop at the wrong angle.
+!!! warning "Non DM996 Servo Pulse Width"
+    If you do not change this to the right values you will run into servo rotation angle issues later.<br>
 
 <p align="center">
   <a href="GettingStarted-LowRider/04c-servo.png"><img src="GettingStarted-LowRider/04c-servo.png" alt="DM996 selected in the Low Rider selector servo menu" width="75%"></a>
@@ -222,7 +222,7 @@ pin** field needs the MCU and pin where your printer's sensor connects.
 
 !!! warning "Check the servo pin"
     For the [pictured wiring](#wiring-and-electronics), open **Selector pins**
-    and verify the servo signal is `unit0:PA3`. Change it if the preset shows `unit0:PB9`.
+    and change the servo signal from `unit0:PB9` to `unit0:PA3`. (This might be fixed in newer HH Releases, just double check).
 
 
 Open **Mmu entry sensor pins**. **Entry sensor 0** corresponds to **Gate 0**,
@@ -425,7 +425,7 @@ clears the shared path and the incoming color extrudes consistently.
 
 ## What Next?
 
-Explore filament purging options such as [Blobifier](Macro-Blobifier.md).
+Take a look at different filament purge options such as [Blobifier](https://moggieuk.github.io/Happy-Hare-Doc/Macro-Blobifier/)<br>
 Keep a copy of the working configuration and the final servo angle report.
 See the [command reference](Reference-Commands.md#mmu_calibrate_servo_selector)
 for additional selector adjustments.
@@ -433,7 +433,7 @@ for additional selector adjustments.
 For help with the build, ask in the [LowRider Discord channel](https://discord.com/channels/1305204275315474452/1507664704598835245)
 or leave a comment on [Printables](https://www.printables.com/model/1592898-low-rider-mmu-v20-for-any-klipper-printer).
 
-Happy color printing!<br>
+Happy Color Printing<br>
 Cheers<br>
 GcodeGearHead<br>
 [Feel free to help my projects continue](https://ko-fi.com/gcodegearhead)
