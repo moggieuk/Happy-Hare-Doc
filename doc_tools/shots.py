@@ -47,7 +47,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from .capture import (DEFAULT_COLS, DEFAULT_SEED, DOC, IMAGES, MIN_ROWS,
+from .capture import (DEFAULT_COLS, DEFAULT_SEED, DOC, IMAGES, INSTALLER, MIN_ROWS,
                       Menuconfig, ScreenError, symbol, menu_of)
 
 # ---------------------------------------------------------------------------
@@ -231,6 +231,74 @@ def _getting_started_vivid(mc, shot):
     shot('07-spoolman-nfc-autocreate')
     # No mc.enter('Spoolman') step - "Spoolman" is a `comment` section divider on this
     # same Global software options screen, not a submenu; the item above is selectable in place.
+
+
+def _getting_started_lowrider(mc, shot):
+    mc.select(menu_of('MMU_TYPE_BOX_TURTLE_1_0'))
+    shot('04a-first-run')
+    mc.enter(menu_of('MMU_TYPE_BOX_TURTLE_1_0'))
+    mc.select(symbol('MMU_TYPE_LOW_RIDER_1_0'))
+    mc.toggle()
+    shot('04-mmu-type')
+    mc.edit(symbol('PARAM_NUM_GATES'))
+    shot('04b-gates')
+    mc.cancel()
+    mc.enter(symbol('CHOICE_SERVO_TYPE'))
+    mc.select(symbol('SERVO_TYPE_DM996'))
+    shot('04c-servo')
+    mc.back()
+    mc.back()
+    mc.autofit()
+    shot('04d-root-warnings')
+
+    mc.enter(symbol('BOARD_TYPE'))
+    board = 'BTT EBB 42 CANbus V1.2'
+    mc.select(board)
+    mc.toggle()
+    mc.autofit()
+    mc.select(board)
+    shot('05-controller')
+    mc.back()
+    _canbus_screens(mc, shot)
+
+    _additions(mc)
+    shot('06a-features')
+    _hardware_menu(mc, 'Filament sensors')
+    mc.select(symbol('MMU_HAS_SENSOR_ENTRY'))
+    if '[ ]' in mc.selected:
+        mc.toggle()
+    mc.autofit()
+    mc.select(symbol('MMU_HAS_SENSOR_ENTRY'))
+    if '[ ]' in mc.selected:
+        raise ScreenError('LowRider entry sensors are disabled')
+    shot('06-sensors')
+    mc.back()
+    mc.back()
+    mc.autofit()
+
+    mc.enter('Pins / TMC')
+    mc.autofit()
+    shot('07-pins')
+    mc.enter('Mmu entry sensor pins')
+    shot('07a-entry-pins')
+    mc.back()
+    mc.back()
+    mc.autofit()
+    _gear_direction(mc, shot, '07b-gear-pins', '07c-dir-editor', '07d-dir-inverted')
+    mc.enter('Endstops and Bowden movement')
+    shot('07e-endstops')
+    mc.back()
+    mc.autofit()
+    nested_speeds = os.path.isfile(os.path.join(INSTALLER, 'Kconfig.kinematics'))
+    if nested_speeds:
+        mc.enter('MMU Kinematics and Speeds')
+    mc.enter(menu_of('PARAM_GEAR_LOAD_SPEED'))
+    shot('07f-speeds')
+    mc.back()
+    if nested_speeds:
+        mc.back()
+    _toolhead_screens(mc, shot, 'TOOLHEAD_TYPE_XOL_METRIX_SHERPA_MINI_CNC_RAPIDO_1_UHF',
+                      '07g-toolhead', '07h-dimensions')
 
 
 def _getting_started_mmx(mc, shot):
@@ -1137,6 +1205,13 @@ SESSIONS = [
         'doc/GettingStarted-ViViD.md - first menuconfig pass for a BTT ViViD',
         'scenes': _getting_started_vivid,
         'outdir': 'GettingStarted-ViViD',
+        'seed': 'none',
+    },
+    {
+        'name': 'getting-started-lowrider',
+        'caption': 'doc/GettingStarted-LowRider.md - six-gate LowRider with EBB42',
+        'scenes': _getting_started_lowrider,
+        'outdir': 'GettingStarted-LowRider',
         'seed': 'none',
     },
     {

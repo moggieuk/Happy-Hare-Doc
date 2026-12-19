@@ -45,6 +45,32 @@ body {
   --md-code-bg-color: hsla(var(--md-hue), 15%, 20%, 1)
 }
 
+.md-typeset .lowrider-checklist label {
+  display: flex;
+  align-items: baseline;
+  gap: .5em;
+  margin-block: .5em;
+  cursor: pointer;
+}
+
+.md-typeset .lowrider-checklist input {
+  appearance: auto;
+  flex: none;
+  accent-color: var(--md-accent-fg-color);
+  cursor: pointer;
+}
+
+[data-md-color-scheme="slate"] .md-typeset #assembly-chapters a {
+  color: var(--md-default-fg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset #assembly-chapters a span,
+[data-md-color-scheme="slate"] .md-typeset #assembly-chapters a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-color: var(--md-accent-fg-color);
+  text-underline-offset: .2em;
+}
+
 [data-md-color-scheme="slate"] .md-typeset h1,
 [data-md-color-scheme="slate"] .md-typeset h2,
 [data-md-color-scheme="slate"] .md-typeset h3,
