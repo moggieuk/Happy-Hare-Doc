@@ -6,6 +6,7 @@ Anycubic
 automap
 automapping
 autonumber
+autoplay
 autofit
 autofits
 autofitting
@@ -88,12 +89,14 @@ KlipperScreen
 klippy
 libedit
 Lorum
+lowrider
 matplot
 matplotlib
 maxrange
 meltzone
 Menlo
 menuconfig
+Metrix
 microsteps
 misattributing
 miswired
@@ -116,6 +119,7 @@ Pico
 PinConnect
 pinout
 pinouts
+Printables
 Prusa
 PSENSOR
 PTFE
@@ -150,6 +154,7 @@ slugifier
 slugify
 slugifies
 SOAKTEST
+Sovol
 spirat
 SPOOLID
 Spoolman

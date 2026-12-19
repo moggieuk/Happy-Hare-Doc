@@ -119,6 +119,7 @@ nav:
       - EMU: GettingStarted-EMU.md
       - ERCF: GettingStarted-ERCF.md
       - Tradrack: GettingStarted-Tradrack.md
+      - LowRider: GettingStarted-LowRider.md
       - MMX: GettingStarted-MMX.md
       - Multiple MMU Units: GettingStarted-Multi-Unit.md
   - Calibration:
