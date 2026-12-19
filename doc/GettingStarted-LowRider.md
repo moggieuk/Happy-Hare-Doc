@@ -435,5 +435,4 @@ or leave a comment on [Printables](https://www.printables.com/model/1592898-low-
 
 Happy Color Printing<br>
 Cheers<br>
-GcodeGearHead<br>
-[Feel free to help my projects continue](https://ko-fi.com/gcodegearhead)
+GcodeGearHead
