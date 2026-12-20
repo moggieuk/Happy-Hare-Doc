@@ -333,6 +333,7 @@ verify) the endstop here.
 | `bowden_pre_unload_test` | `1` *(encoder-equipped only)* | Verify filament is clear of the extruder before the fast unload pull |
 | `bowden_pre_unload_error_tolerance` | `50`% | Allowed mismatch for that pre-unload check |
 | `bowden_move_error_tolerance` | `60`% | Allowed mismatch between commanded and encoder-observed bowden movement - `100` disables the check |
+| `bowden_move_chunk` | `0` mm *(encoder-equipped only)* | Split the fast bowden move into equal encoder-checked chunks of at least this length, so a [snagged filament stops the move early](Feature-Encoder.md#stopping-a-snagged-bowden-move). `0` is off, otherwise `50` or more |
 
 ### Extruder homing
 

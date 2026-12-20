@@ -119,6 +119,37 @@ bowden_allowable_encoder_delta    : 20.0 # mm of mismatch bowden_apply_correctio
 speed - correction moves need a reliable reading, and a fast-moving encoder
 is a noisier one.
 
+### Stopping a snagged bowden move
+
+The fast bowden move is one long gear move, and the encoder is only compared
+with it once the move has finished. If the filament snags part way, the gear
+keeps turning for the rest of the bowden and can grind a notch in it.
+
+`bowden_move_chunk` splits that move into equal chunks and checks the encoder
+after each one. Set it with **Bowden move chunk** under **_Encoder** in
+menuconfig, or in `mmu_parameters.cfg`:
+
+```ini
+bowden_move_chunk : 100   # mm, 0 = off (default), otherwise 50 or more
+```
+
+A chunk that measures short by `bowden_move_error_tolerance` stops the load or
+unload with an error, so the grinding is limited to about one chunk. It needs
+`encoder_move_validation: 1`.
+
+- **Chunk length:** the value is a minimum. The move is divided evenly, so
+  each chunk is between this length and twice it, and a move shorter than two
+  chunks is made in one go. On a unit with an eSpooler a chunk is never shorter
+  than `espooler_min_distance`.
+- **Speed:** every chunk runs at the normal bowden speed but stops for the
+  encoder reading, so shorter chunks make the load and unload slower. Longer
+  chunks grind more filament before the error.
+- **Near the gate:** chunks that overlap `gate_endstop_to_encoder` are not
+  checked, because the encoder can't see the filament there. At least one
+  chunk at the gate end is always left unchecked, so a snag there is caught
+  one chunk later on a load.
+- **Not covered:** homing moves and bowden calibration are not chunked.
+
 FlowGuard's encoder-based clog/tangle/runout detection is switched on
 separately, in the owning unit's `flowguard_encoder_mode` (`0`=off,
 `1`=fixed detection length, `2`=automatic) and `flowguard_encoder_max_motion`
