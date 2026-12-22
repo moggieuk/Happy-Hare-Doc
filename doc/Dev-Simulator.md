@@ -39,7 +39,7 @@ Tool change requested: T1
 ...
 ------------------------------------------------------------------------
 T1   gate 1    LOADED IN NOZZLE           868.0mm  Idle
-  print=initialized  SYNCED  t=+2.51s  realtime=100%
+  print=initialized  SYNCED  t=+2.51s  realtime=x1
   mmu_entry_1=1  mmu_exit_1=1  filament_compression=1  filament_tension=1  ...
             nfc pre ent exit/gate shex enc comp/extr nozl
    gate 0    ..  ..  ..     ..     ..   ..     ..     ..     -100.0
@@ -181,8 +181,9 @@ Useful flags — `make console ARGS='...'`:
 --seed N                       # repeat a primed gate map; an interactive start picks a new one and prints it, a --script run uses 0
 --no-moonraker                 # don't attach the fake Moonraker/Spoolman
 --serve PORT / --no-serve      # port for the web API and the Happy Hare Console (default 7125), or turn them off
---pace FACTOR                  # 0=instant, 0.5=twice as fast as real (default), 1=real time
---wall / --no-wall             # with --pace, whether to sleep in real time (default: interactive only)
+--realtime FACTOR              # share of each move's time waited for: 0=instant, 0.1=x10, 1=real time (default)
+--wall / --no-wall             # whether to wait in real time at all (default: interactive only)
+--no-sim-time                  # moves take no simulated time either (the test suite's fast path)
 --script FILE                  # run non-interactively (this is how it is tested)
 ```
 
@@ -207,28 +208,39 @@ Two more things happen at startup that a printer does for itself and a frozen cl
   goes unanswered and an NFC read ends in *"Automatic assignment of id timed out"* 20s later —
   which is what `--no-moonraker` gives you, and what a printer with Moonraker down looks like.
 
-### Watching an operation happen — `/pace`
+### Watching an operation happen — `/realtime`
 
-Moves complete instantly by default: an `MMU_LOAD` finishes without the virtual clock moving at
-all. Fast, but nothing time-driven is observable — an LED effect never reaches a second frame,
-and every action transition lands in the same instant.
+A move always takes its full simulated time: a 10s bowden move advances the virtual clock 10s,
+so timers, sensor delays, LED effects and the timestamps in the log are those of a real machine.
+Each move's duration is already known — `MmuStepper._submit_move` computes the real trapezoid —
+so this is HH's own arithmetic, not an invented number.
 
-`/pace FACTOR` spends that fraction of each move's *real* duration in virtual time: `0` is
-instant, `0.5` twice as fast as real (the default), `1` roughly real time. While it is on, the
-`machine` header carries `realtime=<n>%` next to the clock — that is the field it explains,
-since `t=` only moves during an operation when pacing is on. Absent at `0`. Each move's duration
-is already known — `MmuStepper._submit_move` computes the real trapezoid — so this is HH's own
-arithmetic, not an invented number.
+`/realtime FACTOR` (or its alias `/pace`) sets how much of that time is waited for in real time:
+`1` is real time (the default), `0.1` ten times as fast, `0` instant. The simulated time is the
+same at every setting. The `machine` header carries it as a speed next to the clock:
+`realtime=x1`, `realtime=x10`, `realtime=instant`. The Happy Hare Console's **Speed** slider
+sets the same thing.
+
+`--no-sim-time` turns the simulated time off as well: an `MMU_LOAD` finishes without the virtual
+clock moving at all. Fast, but nothing time-driven is observable, which is what the test suite
+wants.
 
 The pacer advances the reactor, which **runs timers** (a `pause()` would only jump the clock,
-see `reactor._sys_pause`). That is the whole point. It cannot run inside a reactor callback, so
-it no-ops there; top-level dispatch, which is what the console and the tests use, is where
-pacing applies.
+see `reactor._sys_pause`). That is the whole point.
 
-**Virtual time is free** — advancing the clock 11 seconds costs milliseconds — so pacing alone
-makes an operation *report* the right timings while still finishing in an instant. To actually
-watch one, it has to sleep, which it does at an interactive prompt and never in a script, a
-pipe or the test suite (`--wall` / `--no-wall` to force it either way).
+An operation a sensor starts, such as the preload after an insert, runs inside a reactor
+callback, where the clock cannot be advanced. Its moves wait for their time there, as they do
+on a printer, and the console runs the clock on until they are done. Tests that set pacing
+through the harness do not ask for this, so their event-started moves still take no time.
+
+What an event starts also **queues behind a command that is still running**, as it does on
+Klipper's G-code mutex: filament pushed into a gate in the middle of a tool change is preloaded
+once the tool change has finished, not from inside it.
+
+**Virtual time is free** — advancing the clock 11 seconds costs milliseconds. The wait is what
+takes real time, and it happens at an interactive prompt and never in a script, a pipe or the
+test suite (`--wall` / `--no-wall` to force it either way). With no wait, each move is a single
+advance of the clock.
 
 A paced move is **walked, not jumped** — sliced at `PACE_TICK` (50ms), with the filament model,
 the clock, the pinned-header repaint and the sleep all advancing together. One `advance()`
@@ -240,12 +252,24 @@ Every kind of move is paced, not just the plain ones: homing moves never reach
 `trapq_append`, so until `pace_move()` became reusable an unload spent all of its seconds
 inside the one bowden move while every home-to-sensor step happened in the same instant.
 
-**Tip forming and purging get a flat `Session.MACRO_DURATION` (4s at pace 1)** rather than a
+**Tip forming and purging get a flat `Session.MACRO_DURATION` (4s)** rather than a
 distance/speed figure. Their bodies never run here, and what the harness models of tip forming
 is only its *net* retraction — but the real macros spend their time ramming, cooling, dipping
 and wiping over that span, so dividing the net distance by any one of the macro's own speeds
 badly understates it (`unloading_speed_start` put the whole retract at 0.5s). A round number is
 the honest answer for work that is deliberately not modelled.
+
+**In the interactive simulator those bodies do run**, along with the cut and purge macros,
+and there every toolhead move (`G0`-`G3`, the move back from a parked position) and `G4`
+dwell takes the time its own speed gives it: the longer of the XYZ and extruder distances
+over the feed rate, acceleration aside, with the extruder fed along as it goes. So a purge
+lasts as long as its `G1 E` moves say, not a round number. The dwells Happy Hare itself asks
+for (a servo settling, the encoder catching up) take their time too, and so do heaters: a
+hotend heats at 3°C a second and cools at 1°C, any other heater at 0.5°C and 0.1°C, so
+`M109` and `TEMPERATURE_WAIT` wait as long as that takes and a heater that is turned off
+cools as the clock runs. A command that pauses (waiting on a TD-1, letting a sensor
+settle) runs the clock through the pause, so timers fire during it. A `/print` job times its
+own moves in batches instead of one by one. The unit-test harness does none of this.
 
 Note the log still arrives in **blocks**, because Happy Hare only logs at operation-step
 boundaries, not continuously. The header is what moves during a long move.
@@ -266,7 +290,7 @@ of **when Happy Hare produced the line**, not when it was printed — `_drain()`
 command returns, so stamping there gave every line of a load the same end-of-command reading.
 
 ```{.text .console-command}
-/pace 1
+/realtime 1
 MMU_LOAD
 ```
 
