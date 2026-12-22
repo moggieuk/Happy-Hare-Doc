@@ -55,11 +55,12 @@ The installer does three things and prints the Console's address when it finishe
    `http://<printer>:8090/`). The site serves that folder and passes the Moonraker connection through, exactly as
    Mainsail's site does, so the page and the API share an origin and nothing needs adding to Moonraker's
    `cors_domains`.
-3. **Registers it with Moonraker's update manager**, so the Console appears in the update list of Mainsail and
-   Fluidd. Restart Moonraker once to see it there.
+3. **Registers it with Moonraker's update manager** and restarts Moonraker, so the Console appears in the update
+   list of Mainsail and Fluidd.
 
 It asks before using `sudo`, tests the nginx configuration before reloading, and puts the previous configuration back
-if nginx rejects the change. Running it again keeps the same port.
+if nginx rejects the change. Running it again keeps the same port, and does not restart Moonraker when nothing has
+changed. If your Moonraker service has another name, give it in `MOONRAKER_SERVICE`.
 
 | Option | Does |
 |---|---|
@@ -106,7 +107,8 @@ cd ~/Happy-Hare-Console
 ./install.sh -u
 ```
 
-This removes the nginx site, the update manager entry and `~/happy-hare-console`. No other site is touched. Delete the
+This removes the nginx site, the update manager entry and `~/happy-hare-console`, and restarts Moonraker. No other
+site is touched. Delete the
 checkout afterwards if you no longer want it.
 
 ### Troubleshooting the install
@@ -139,8 +141,8 @@ Load a saved recording (a `.jsonl` file) to play it with no printer at all. Or r
 |---|---|---|
 | 1 | Connection status | Whether the page is connected to the printer or simulator |
 | 2 | [Settings](#settings) | Theme, spool appearance, language, playback speeds and the panel layout |
-| 3 | [Connection](#connection-and-data-source) | Printer address, data source, load a recording, record to log |
-| 4 | [Simulator](#simulator-only-controls) | Simulator only: restart on another profile, or load a configuration |
+| 3 | [Connection](#connection-and-data-source) | Printer address, data source, load a recording, telemetry logging |
+| 4 | [Simulator](#simulator-only-controls) | Simulator only: its speed, restart on another profile, or load a configuration |
 | 5 | [Playback](#playback) | Step through, play and jump between toolchanges |
 | 6 | [Tool mapping](#tool-mapping) | Which gate each tool is mapped to, and EndlessSpool groups; edited by dragging |
 | 7 | [Sensors & Components](#sensors-and-components) | Every sensor, with live state, and other devices |
@@ -166,8 +168,9 @@ Every panel can be shut with the arrow in its heading, and moved or resized with
 </p>
 
 The **Printer / simulator URL** defaults to the server that served the page. Change it and press
-**Connect** to point the page at another printer. The green **Live** badge shows when the page is
-showing the printer as it is now.
+**Connect** to point the page at another printer. The arrow at the right of the box lists the addresses you have
+connected to before, latest first; choose one to connect to it, or press its **×** to forget it. That list is kept in
+the browser only. The green **Live** badge shows when the page is showing the printer as it is now.
 
 **Data source** chooses between the Console's two views:
 
@@ -185,10 +188,12 @@ Your choice is remembered across reconnects.
 **Load telemetry** opens a file saved from the trace's **Save** button, a recording from Moonraker's `logs` folder
 (see [Telemetry](Feature-Telemetry.md#debug-a-problem-from-a-recording)) or a saved status capture. A loaded recording
 starts paused at the beginning; only the file drives the scene, and printer controls are disabled. Press **Reconnect**
-to leave the recording and return to the printer.
+to leave the recording and return to the printer. A file can also be dropped on the Connection panel, the movement
+trace or the status capture.
 
-**Record to log** is shown only when connected to a printer on the telemetry stream. It shows the
-recording mode and changes it (`MMU_TELEMETRY`): **Off**, **On**, or **Next toolchange only**. See
+**Telemetry logging** is shown only when connected to a printer on the telemetry stream. It reports whether the
+printer is writing the stream to its log file: **off**, **on** or **next toolchange**. The Console does not change
+it; set it on the printer with `MMU_TELEMETRY` or `default_telemetry_mode`. See
 [Telemetry: Commands](Feature-Telemetry.md#commands).
 
 ## Playback
@@ -214,10 +219,13 @@ The top row moves between larger points: **Beginning**, **Previous toolchange**,
 In the Live view the panel is titled **Status playback** and steps back through the status updates the page has
 seen, in the same way.
 
-Playback uses the feed speed in the recording, whatever pace the printer ran at. The Bowden is drawn much shorter than
-it is, so by default fast Bowden moves play at twice their speed and purges at four times; change that with the
-**Bowden speed** and **purge speed** choices in [Settings](#settings), or untick them all for real time. Acceleration
-is recorded but not reproduced for filament moves. Very short moves are held for at least 120 ms so they remain visible.
+Playback uses the feed speed in the recording, whatever pace the printer ran at, multiplied by the **Speed** slider
+in [Settings](#settings): from **Realtime** to x10, x2 unless you change it. The Bowden is drawn much shorter than
+it is, so by default fast Bowden moves play at twice that speed again and purges at four times; change that with the
+**Bowden speed** and **purge speed** choices, also in Settings. For real time, put the slider at Realtime and untick
+them all. The slider applies to status playback too; while the Live view is following the printer it has no effect,
+because that animation is timed by the updates as they arrive. Acceleration is recorded but not reproduced for
+filament moves. Very short moves are held for at least 120 ms so they remain visible.
 
 You can pause and still [send commands](#the-gate-menu): the menus, the tool map and the parameter editor work whenever
 the page is connected and either following the printer or paused. A command sent from a paused Telemetry view returns
@@ -237,6 +245,10 @@ the extruder and the nozzle. Spool color, material fill level and gate status co
   until the next gate selection.
 - **Spools** show their color, how full they are and, with **Show tool numbers**, the tool mapped to each gate. Point
   at one for its filament details. An eject winds the filament back and fades the spool to empty; a preload fades it in.
+  A gate that still has filament although its spool is at 0% keeps its filament, and the empty spool carries a **!**.
+- **The encoder** turns as filament passes and shows its reading. A unit with an encoder on each gate has a wheel on
+  every gate's branch; the selected gate's turns and the others are dimmed. Click a wheel for a menu with
+  **Reset position** (`MMU_ENCODER POS=0`).
 - **The bypass**, where the machine has one, has a spool slot of its own with a three-item menu (Select, Load, Unload).
 - **Unit footer.** Under each unit: the vendor's logo, the unit's `display_name`, humidity and temperature from its
   environment sensor, and the heater target with a heating icon (a drying icon while a gate is drying or queued).
@@ -247,10 +259,14 @@ the extruder and the nozzle. Spool color, material fill level and gate status co
   the picture never shows filament where a sensor says there is none. A move that contradicts a sensor
   holds at the last safe position and shows an amber **!** with the sensor details.
 - **The nozzle** shows the residual filament and any cut fragment in their own colors, and the purge that pushes them
-  out: the old color fades into the new as the purge proceeds.
+  out: the old color fades into the new as the purge proceeds. The nozzle diameter, from the extruder's
+  `nozzle_diameter`, is written beside the heater block.
+- **The toolhead's name** is shown beside the hot end where one is set (the **Toolhead display name** in menuconfig).
 - A blue **i** box describes selector moves ("Positioning selector 4.2 -> 46.2 mm").
 - **Dimensions** (**Show dimensions** in Settings) label the Bowden length, extruder-to-entry, blade position, gate
-  parking and so on. Click one to open its parameter in [Runtime parameters](#runtime-parameters).
+  parking and so on. With Happy Hare's `_MMU_CUT_TIP` they include the fragment a toolhead cut is expected to leave
+  and how far it is pushed back; a cutter at the MMU shows its cut length. Click one to open its parameter in
+  [Runtime parameters](#runtime-parameters).
 - **When the MMU pauses**, a red box gives the reason, the extruder heater's state and the idle timeout countdown,
   with **Unlock** and **Resume** buttons.
 - **A macro's prompt** (the dialog Mainsail and Fluidd show for `action:prompt`) appears in the Console too, and its
@@ -384,7 +400,8 @@ See also [Gate/TTG Maps](Feature-Gate-TTG-Maps.md).
 Open **Sensors & Components** for every sensor (lit when triggered, gray when disabled) and the state of other
 devices such as the buffer and extruder. Click a sensor to disable or enable it (`MMU_SENSORS`); sensors can only be
 toggled at the live end, so choose **End, follow stream** first. Disabling one is the quickest way to see how Happy
-Hare behaves without it.
+Hare behaves without it. On the [simulator](#simulator-only-controls) a click opens a menu that can also force the
+sensor's state.
 
 ## Runtime parameters
 
@@ -420,8 +437,9 @@ along that path.
   unload or toolchange.
 - **In the Live view** the position Klipper reports is drawn, with a trail while Happy Hare is working.
 - **Marked positions** come from the macros' own variables: the parks of `_MMU_SEQUENCE_VARS`, the cutter pin of
-  `_MMU_CUT_TIP_VARS` with where the cut starts and is approached from, Blobifier's tray, brush and shaker, and the
-  position parking has saved. Point at one for its coordinates; click one to open its variable in
+  `_MMU_CUT_TIP_VARS` with its pin park and safe margin, Blobifier's purge position, brush and shaker with its Y
+  offsets beside the plate, and the position parking has saved. A position set outright is an open circle; one worked
+  out from another is a small solid diamond. Point at one for its coordinates; click one to open its variable in
   [Runtime parameters](#runtime-parameters).
 - **Origin**, in the heading, says which corner of the printer X 0, Y 0 is at, since Klipper does not.
 - **The height strip** is scaled to the heights the path reaches, so a hop of a millimeter shows. Its dashed lines are
@@ -458,8 +476,9 @@ panel of its own that can be placed like any other.
 
 The **Console** shows Happy Hare's responses (the latest 500 lines), independently of playback. Type any command in
 the box and press **Run**; commands sent from here are watched, and the page follows them. The box remembers earlier
-commands. On a printer it starts empty, so a stray Enter never starts a load. **Show actions** adds the `action:`
-lines macros send to the display.
+commands. On a printer it starts empty, so a stray Enter never starts a load. Each line carries the time it arrived,
+to the second, and is shown without Klipper's leading `//`. **Show actions** adds the `action:` lines macros send to
+the display.
 
 ## Movement trace
 
@@ -498,8 +517,10 @@ The gear at the top right opens the settings.
 - **Show Spoolman library as drawer** keeps the library at the foot of the scene, or makes it a panel.
 - **Language** follows the browser unless you choose one.
 - **Event window size** is how many events are kept for replay, from 500 to 10,000.
-- **Bowden speed** (x2, x4) and **purge speed** (x4, x8) shorten those parts of telemetry playback. The defaults are
-  x2 and x4.
+- **Speed**, under **Telemetry playback** (or **Status playback** in the Live view), sets how fast a recording
+  plays: **Realtime** to x10, x2 by default.
+- **Bowden speed** (x2, x4) and **purge speed** (x4, x8) shorten those parts of telemetry playback further. The
+  defaults are x2 and x4.
 - **Documentation**, at the foot, opens this page.
 
 ### Panel layout
@@ -507,6 +528,9 @@ The gear at the top right opens the settings.
 **Panel layout** is a small map of the page: the side column's panels on the left and the main area's on the right.
 Drag a tile to move its panel within its column. Click a main tile to switch its panel between full and half width;
 two half panels next to each other sit side by side. **Reset** returns to the usual layout.
+
+The Toolhead movement, Movement trace and Console panels have a handle along their bottom edge: drag it to make the
+panel taller or shorter, or double-click it to return to the usual height. Two panels side by side share one height.
 
 ### Where settings are kept
 
@@ -521,7 +545,13 @@ are hidden on a printer:
 
 - In the **Connection** panel: **Restart profile** boots a fresh session on another built-in profile, and **Load config**
   uploads a configuration directory (the folder holding `printer.cfg`, or its `mmu` folder).
-- The **Debug** group at the foot of Settings.
+- **Speed**, at the foot of the Connection panel, sets how fast the simulator runs its moves: **Realtime**, x2 to
+  x10, or **Instant**. It is remembered with your other settings.
+- A sensor's menu, from a click on it in the scene, has **Trigger** or **Release** to force its state and
+  **Follow filament** to let it go, beside **Disable** or **Enable**.
+
+**Debug controls** are not tied to the simulator: press **Ctrl-D** to show or hide a **Debug** group in Settings,
+with a gate count preview, slow animation and Bowden scale marks.
 
 ## Troubleshooting
 

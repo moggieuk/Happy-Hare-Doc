@@ -131,9 +131,9 @@ See the [Printer Variable Reference](Reference-Printer-Variables.md#telemetry-an
 
 ### In the Happy Hare Console
 
-The Console's **Record to log** selector (Off, On, Next toolchange only) shows
-`telemetry_mode` and sends `MMU_TELEMETRY` for you. It appears when connected to a printer,
-not to the simulator, which has no recording to files.
+The Console's **Telemetry logging** line (off, on, next toolchange) shows
+`telemetry_mode`. It does not change it: use `MMU_TELEMETRY` or `default_telemetry_mode`.
+It appears when connected to a printer, not to the simulator, which has no recording to files.
 
 ## Tuning
 
@@ -141,9 +141,8 @@ not to the simulator, which has no recording to files.
 
 1. Open the [Happy Hare Console](Happy-Hare-Console.md#installing-it-on-your-printer) and
    choose **Telemetry stream** as the data source.
-2. Ask for a recording of the next toolchange, either from the **Record to log** selector or
-   with `MMU_TELEMETRY MODE=toolchange`. Live viewing does not need this; it is only for
-   keeping a file.
+2. Ask for a recording of the next toolchange with `MMU_TELEMETRY MODE=toolchange`. Live
+   viewing does not need this; it is only for keeping a file.
 3. Run the toolchange, for example `MMU_CHANGE_TOOL TOOL=1`. The Console animates it as it
    arrives.
 4. Use **Previous toolchange** to return to its start, then step with the arrow keys, or press

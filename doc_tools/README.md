@@ -550,8 +550,8 @@ Keep each clip under about 1.5 MB.
 
 The numbered callouts on `layout.png` are injected into the page just before the capture
 (`CALLOUTS` in the script), so adding or moving a panel means updating that list and the legend table on
-the page. The Settings screenshot is cropped above the **Debug** divider on purpose.
-**Record to log** exists only against a real printer, so it is described in the page text rather than
+the page. The **Debug** group of Settings is hidden until Ctrl-D is pressed, so it is not in the Settings screenshot.
+**Telemetry logging** exists only against a real printer, so it is described in the page text rather than
 photographed.
 
 `--only shots-readme` takes the three images the Console repository's own README shows, at twice the
