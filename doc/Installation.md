@@ -9,8 +9,8 @@ macros, and upgrading later. The actual first-run walkthrough (the
 `menuconfig` screens you'll see and the choices worth pausing on) is one page
 per MMU type - see the getting started guides for popular machines as examples.
 
-Already using KIAUH? [Installing with KIAUH](KIAUH.md) explains how to try the Happy Hare and
-Happy Hare Console extensions and switch back to the official KIAUH checkout.
+Already using KIAUH? [Installing with KIAUH](KIAUH.md) shows how to install Happy Hare
+and Happy Hare Console from the Extensions menu.
 
 ## Cloning Happy Hare
 
