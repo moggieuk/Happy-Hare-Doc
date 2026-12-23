@@ -4,12 +4,15 @@ You can install Happy Hare and [Happy Hare Console](Happy-Hare-Console.md) separ
 from the **Extensions** menu in the Klipper Installation And Update Helper (KIAUH).
 If Happy Hare is already running on your printer, you can go straight to the Console.
 
-Both extensions are available in [my KIAUH fork](https://github.com/moggieuk/kiauh).
+Both extensions are available in [KIAUH Happy Hare Edition](https://github.com/moggieuk/kiauh-happy-hare-edition).
 The changes are awaiting inclusion in [upstream KIAUH](https://github.com/dw-0/kiauh)
 as [Happy Hare PR #823](https://github.com/dw-0/kiauh/pull/823) and
 [Happy Hare Console PR #845](https://github.com/dw-0/kiauh/pull/845).
 
 ## Switch an existing KIAUH installation
+
+Already using the fork under its old name? [Update the remote URL](#update-the-remote-url)
+and skip the first-time setup.
 
 Exit KIAUH and SSH into the printer as the user who installed it. These instructions
 assume the official checkout is in `~/kiauh` on the `master` branch. Check it first.
@@ -28,7 +31,7 @@ Your original `master` branch and `origin` stay in place.
 
 ```bash
 cd ~/kiauh &&
-git remote add moggieuk https://github.com/moggieuk/kiauh.git &&
+git remote add moggieuk https://github.com/moggieuk/kiauh-happy-hare-edition.git &&
 git fetch moggieuk &&
 git checkout -b happy-hare-test --track moggieuk/master &&
 ./kiauh.sh
@@ -83,6 +86,17 @@ If another nginx site uses port 8090, the installer tries the next port.
 
 Use Moonraker's update manager in Mainsail or Fluidd for Console updates.
 See [Happy Hare Console](Happy-Hare-Console.md) for live control and telemetry playback.
+
+## Update the remote URL
+
+If you added the fork as `moggieuk` before it was renamed to `kiauh-happy-hare-edition`,
+run this once. It keeps your existing test branch and leaves the official `origin` alone.
+
+```bash
+cd ~/kiauh &&
+git remote set-url moggieuk https://github.com/moggieuk/kiauh-happy-hare-edition.git &&
+git fetch moggieuk
+```
 
 ## Update the test branch
 
