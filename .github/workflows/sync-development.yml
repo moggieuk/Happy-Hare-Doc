@@ -1,0 +1,42 @@
+name: Sync main into development
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-main-into-development
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: development
+          fetch-depth: 0
+
+      - name: Merge main into development
+        shell: bash
+        run: |
+          # Read the latest main even when this run was queued behind another push.
+          git fetch origin main:refs/remotes/origin/main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "Development already contains main."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Fast-forward when possible so both branches point to the same commit.
+          if ! git merge --ff --no-edit origin/main; then
+            echo "::error::Merge failed. Resolve on a branch based on development and open a PR into development."
+            exit 1
+          fi
+          git push origin HEAD:refs/heads/development
