@@ -7,7 +7,7 @@ Use the name to find the extension you want, as menu numbers can vary.
 You can install the two extensions separately. If you already run Happy Hare 4.3.0
 or later, you can go straight to [Happy Hare Console](#happy-hare-console).
 
-If the extension you need is missing, [switch temporarily to Happy Hare Edition](#if-an-extension-is-missing).
+If the extension you need is missing, [install Happy Hare Edition alongside KIAUH](#if-an-extension-is-missing).
 
 <p align="center">
   <img src="KIAUH/extensions.png" alt="KIAUH Extensions menu with Happy Hare at 17 and Happy Hare Console at 18" width="500">
@@ -58,63 +58,28 @@ See [Happy Hare Console](Happy-Hare-Console.md) for live control and telemetry p
 
 ## If an extension is missing
 
-!!! warning "Important — temporary switch to KIAUH Happy Hare Edition"
-    If **Happy Hare** or **Happy Hare Console** is missing from your Extensions menu,
-    you can use [KIAUH Happy Hare Edition](https://github.com/moggieuk/kiauh-happy-hare-edition)
-    for that installation. If KIAUH already lists the extension you need, skip both steps.
+!!! warning "Missing Happy Hare or Happy Hare Console?"
+    You can install [KIAUH Happy Hare Edition](https://github.com/moggieuk/kiauh-happy-hare-edition)
+    alongside official KIAUH. Your existing KIAUH installation stays in place.
 
-    **1. Switch to the enhanced fork**
-
-    Exit KIAUH and connect over SSH as the user who installed it. Check your checkout first.
+    **First time only** — exit KIAUH and paste this into your printer's SSH terminal.
 
     ```bash
-    cd ~/kiauh
-    git status --short --branch
-    git remote -v
+    git clone https://github.com/moggieuk/kiauh-happy-hare-edition ~/kiauh-hh && ~/kiauh-hh/kiauh.sh
     ```
 
-    These commands assume `master` tracks `origin/master` and `origin` points to
-    `dw-0/kiauh`. Save any local changes before switching branches.
+    Press **E** for **Extensions**, then choose **Happy Hare** or **Happy Hare Console**.
 
-    For the first switch, add the fork as a second remote and create a test branch.
-    Your original `master` branch and `origin` stay in place.
+    **Open Happy Hare Edition again**
 
     ```bash
-    cd ~/kiauh &&
-    git remote add moggieuk https://github.com/moggieuk/kiauh-happy-hare-edition.git &&
-    git fetch moggieuk &&
-    git checkout -b happy-hare-test --track moggieuk/master &&
-    ./kiauh.sh
+    ~/kiauh-hh/kiauh.sh
     ```
 
-    If you already have the `happy-hare-test` branch, use this shorter command sequence
-    instead. It also updates the fork, since KIAUH skips its update check on this branch.
+    **Open official KIAUH**
 
     ```bash
-    cd ~/kiauh &&
-    git checkout happy-hare-test &&
-    git pull --ff-only &&
-    ./kiauh.sh
+    ~/kiauh/kiauh.sh
     ```
-
-    Press **E** and follow the instructions above for [Happy Hare](#happy-hare)
-    or [Happy Hare Console](#happy-hare-console).
-
-    **2. Switch back to official KIAUH**
-
-    Once you have installed the extension, exit KIAUH and run these commands.
-
-    ```bash
-    cd ~/kiauh &&
-    git checkout master &&
-    git pull --ff-only &&
-    ./kiauh.sh
-    ```
-
-    This changes only KIAUH. Happy Hare and the Console stay installed.
-    You do not need to select **Remove**.
-
-    You can follow the upstream changes in [Happy Hare PR #823](https://github.com/dw-0/kiauh/pull/823)
-    and [Happy Hare Console PR #845](https://github.com/dw-0/kiauh/pull/845).
 
 ---
