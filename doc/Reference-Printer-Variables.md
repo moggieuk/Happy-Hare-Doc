@@ -68,7 +68,8 @@ unless noted.
 | `reason_for_pause` | string | Why the MMU is paused; `''` when not paused |
 | `pause_hint` | string | What to do next, when the error knows (the dialog's action line, e.g. which gate to check); `''` when not paused or when the error offers no specific advice |
 | `spoolman_support` | string | `off` \| `readonly` \| `push` \| `pull` |
-| `bowden_progress` | int | 0-100% while a bowden move is in progress, `-1` otherwise |
+| `bowden_progress` | int | Filament position in the bowden while a bowden move is in progress: `0` at the gate homing point, `100` at the extruder entrance. `-1` otherwise |
+| `extruder_progress` | int | Filament end inside the extruder: `0` at the extruder gears, `100` at the nozzle. Holds its value between moves and reads `100` once loaded; `-1` when unknown |
 | `print_start_detection` | bool | Whether Happy Hare auto-detects print start (for slicers/wrappers like Klippain that don't call the MMU print-start hook) |
 
 `active_filament` describes metadata, not whether filament is loaded. For bypass,

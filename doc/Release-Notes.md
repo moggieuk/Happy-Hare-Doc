@@ -618,3 +618,40 @@ recording playback also work without it.
   ([#1514](https://github.com/moggieuk/Happy-Hare/pull/1514), [#1537](https://github.com/moggieuk/Happy-Hare/pull/1537), [#1538](https://github.com/moggieuk/Happy-Hare/pull/1538), [#1552](https://github.com/moggieuk/Happy-Hare/pull/1552), [#1584](https://github.com/moggieuk/Happy-Hare/pull/1584), [#1568](https://github.com/moggieuk/Happy-Hare/pull/1568))
 
 ---
+
+## v4.3.1
+
+A maintenance release with one fix to live status reporting and a new status
+variable for user interfaces. There are no configuration changes and you do not
+need to re-run the installer.
+
+These notes cover changes since the v4.3.0 tag. See the
+[full release comparison](https://github.com/moggieuk/Happy-Hare/compare/v4.3.0...v4.3.1).
+
+### Motion telemetry and live status
+
+- Make `bowden_progress` follow the filament: 0% at the gate homing point and
+  100% at the extruder entrance. This fixes Bowden unloads on MMUs without an
+  encoder, which counted up from 0% instead of down from 100%. The encoder is
+  now the source only when it validates moves; otherwise progress comes from
+  filament movement. Because the fast Bowden move stops short of each end by
+  its homing buffer, a load finishes near 97% and an unload near 7%.
+  ([#1745](https://github.com/moggieuk/Happy-Hare/pull/1745))
+- Add the `extruder_progress` [printer variable](Reference-Printer-Variables.md)
+  for interfaces that draw the filament end inside the extruder: 0% at the
+  extruder gears and 100% at the nozzle. It follows extruder loads, unloads,
+  tip forming and cutting, holds its value between moves, reads 100 once the
+  filament is loaded and `-1` when the position is unknown.
+  ([#1745](https://github.com/moggieuk/Happy-Hare/pull/1745))
+
+### Simulator and developer tools
+
+- Serve spools and the active spool as Spoolman and Moonraker do, so Fluidd
+  shows the remaining filament on each spool when connected to the simulator.
+  ([#1739](https://github.com/moggieuk/Happy-Hare/pull/1739))
+- Heat and cool the simulated hotend four times faster, and add a
+  `night_owl_fan` console profile with a managed fan.
+  ([#1741](https://github.com/moggieuk/Happy-Hare/pull/1741), [#1743](https://github.com/moggieuk/Happy-Hare/pull/1743))
+- Repair the `/realtime` section of the test README and set the application
+  version to 4.3.1.
+  ([#1738](https://github.com/moggieuk/Happy-Hare/pull/1738), [#1746](https://github.com/moggieuk/Happy-Hare/pull/1746))
