@@ -655,3 +655,30 @@ These notes cover changes since the v4.3.0 tag. See the
 - Repair the `/realtime` section of the test README and set the application
   version to 4.3.1.
   ([#1738](https://github.com/moggieuk/Happy-Hare/pull/1738), [#1746](https://github.com/moggieuk/Happy-Hare/pull/1746))
+
+## Development branch
+
+Changes proposed for `development` since v4.3.1, which are not yet merged.
+
+### Motion telemetry and live status
+
+- Put the sync-feedback controller's updates in the telemetry stream: rotation
+  distance, sensor reading, FlowGuard level and headroom, AutoTune
+  recommendations and trips. The Happy Hare Console graphs them in its
+  [MMU/Extruder synchronization](Happy-Hare-Console.md#mmuextruder-synchronization)
+  panel, live and from a recording. Happy Hare keeps about half an hour of them
+  in memory, so a Console opened after a trip shows what led to it.
+  ([#1754](https://github.com/moggieuk/Happy-Hare/pull/1754))
+- Change `MMU_TELEMETRY MODE=toolchange` to record one tool's whole use: its
+  load, the printing done with it and its unload. It starts on a load and ends
+  when that filament is unloaded. Browsers joining late now see about four
+  times as many earlier moves. See [Telemetry](Feature-Telemetry.md#commands).
+  ([#1755](https://github.com/moggieuk/Happy-Hare/pull/1755))
+
+### Upgrade notes
+
+- `sync_feedback_debug_log` is deprecated, and `make plot_sync` and the
+  `sync_<gate>.jsonl` files it read are removed: the Console's graph replaces
+  them. Re-run `./install.sh` to remove the option from your configuration;
+  until then Happy Hare warns once at startup and ignores it.
+  ([#1756](https://github.com/moggieuk/Happy-Hare/pull/1756))

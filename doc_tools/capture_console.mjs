@@ -1,6 +1,6 @@
 // Screenshots and animated clips of the Happy Hare Console, driven by the simulator.
 //
-//   node doc_tools/capture_console.mjs [--only NAME[,NAME...]] [--list] [--url URL] [--doc DIR] [--readme DIR]
+//   node doc_tools/capture_console.mjs [--only NAME[,NAME...]] [--list] [--url URL] [--doc DIR] [--readme DIR] [--stdin PIPE]
 //
 // The simulator must already be running and serving the app, from a Happy Hare checkout that matches
 // HAPPY_HARE_REF, with the Happy-Hare-Console checkout beside it:   make console ARGS='--profile boxturtle2_ercf --seed 7028'
@@ -20,6 +20,8 @@ const URL_BASE = option('--url', 'http://127.0.0.1:7125/sim/console/')
 const DOC = path.resolve(option('--doc', path.join(here, '..', 'doc')))
 // The Console repository's own docs folder, for the images its README shows
 const README = path.resolve(option('--readme', path.join(here, '..', '..', 'Happy-Hare-Console', 'docs')))
+// The named pipe the simulator reads its commands from, for the recipes that type the simulator's own `/` commands
+const SIM_STDIN = option('--stdin', null)
 const PYTHON = process.env.PYTHON || path.join(here, '..', 'venv', 'bin', 'python')
 const WS_URL = URL_BASE.replace(/^http/, 'ws').replace(/\/sim\/console\/?$/, '/websocket')
 const WIDTH = 1440, HEIGHT = 1040
@@ -172,7 +174,7 @@ const removeCallouts = b => b.eval(`document.querySelectorAll('.doc-callout').fo
 // ---- the recipes ----
 // Each recipe: { out: directory under doc/, run(session) }. Clips are animated WebP; the profile named in each
 // recipe is the one the image was taken on, and is part of the caption on the page.
-const CONSOLE = 'Happy-Hare-Console', TELEMETRY = 'Feature-Telemetry', SIM = 'Dev-Simulator'
+const CONSOLE = 'Happy-Hare-Console', TELEMETRY = 'Feature-Telemetry', SIM = 'Dev-Simulator', BUFFER = 'Feature-Sync-Feedback-Buffer'
 
 const tool = async (s, cutPattern, name, { to = 'gate changed', from = 'MMU_CHANGE_TOOL' } = {}) => {
   await s.run('MMU_LOAD')
@@ -354,6 +356,114 @@ Object.assign(recipes, {
     await s.shot('console.png')
     await tall(s)
     await s.shotOf('simulator-setup.png', '#simulator-controls', 6)
+    await normal(s)
+  } },
+})
+
+// ---- the MMU/Extruder synchronization panel, from the simulator's generated print job ----
+// `/print job test` is typed at the simulator's own prompt, so these recipes need its stdin: see --stdin.
+const simulator = line => {
+  if (!SIM_STDIN) throw new Error('this recipe types simulator commands: start the simulator reading a named pipe and pass the pipe with --stdin')
+  fs.appendFileSync(SIM_STDIN, line + '\n')
+}
+const printState = async () => (await rpc('printer.objects.query', { objects: { print_stats: null } })).status.print_stats.state
+// Fill every gate, then print the generated job and wait until it has finished or been paused by FlowGuard.
+async function job(s, gates, options) {
+  for (let gate = 0; gate < gates; gate++) { simulator(`/insert ${gate}`); await sleep(1500) }
+  simulator('/advance 3')
+  await sleep(4000)
+  simulator(`/print job test ${options}`)
+  await sleep(15000)
+  for (let waited = 0; (await printState()) === 'printing'; waited += 3) {
+    if (waited > 1200) throw new Error(`the job ${options} did not end`)
+    await sleep(3000)
+  }
+  await sleep(3000)
+  // Happy Hare's pause notice covers the page until it is shut
+  await s.b.eval(`document.querySelector('dialog.prompt[open]')?.close()`)
+  await sleep(600)
+}
+const flowGate = async (s, label) => {
+  await s.b.eval(`(() => { const e = document.querySelector('.flow-gate select'); const o = [...e.options].find(o => o.textContent.trim() === ${JSON.stringify(label)})
+    e.value = o.value; e.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await sleep(800)
+}
+// "Show flowguard debug" is in the Debug group of Settings, which Ctrl-D brings out with the menu open. The group
+// is left out afterwards: putting it away turns its settings off again.
+const flowDebug = async (s, on) => {
+  if (await s.b.eval(`!!document.querySelector('#flow-debug')`)) await settingsMenu(s, true)
+  else { await s.b.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, cancelable: true }))`); await sleep(600) }
+  if ((await s.b.eval(`document.querySelector('#flow-debug').checked`)) !== on) await s.b.click('#flow-debug')
+  await sleep(300)
+  await settingsMenu(s, false)
+}
+// Drag across the graph from `from` to `to`, each a share of the plot's width, to zoom in on that part
+async function flowZoom(s, from, to) {
+  const r = await s.b.rect('#flow-graph .flow-box'), y = r.y + r.height / 2
+  const x = share => r.x + r.width * share
+  await s.b.move(x(from), y)
+  await s.b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x(from), y, button: 'left', clickCount: 1 })
+  for (let i = 1; i <= 8; i++) await s.b.move(x(from + (to - from) * i / 8), y)
+  await s.b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x(to), y, button: 'left', clickCount: 1 })
+  await sleep(800)
+}
+const flowShot = async (s, name) => { await tall(s); await s.b.move(5, 5); await sleep(400); await s.shotOf(name, '#flow-graph', 6) }
+
+const BOXTURTLE_GATES = 4, EMU_GATES = 5
+Object.assign(recipes, {
+  // A switch buffer (two-level): five loads through four gates, so the first gate has two runs
+  'shots-sync': { out: CONSOLE, run: async s => {
+    await s.profile('boxturtle')
+    await s.panel('#flow-graph', true)
+    await flowDebug(s, false)
+    await job(s, BOXTURTLE_GATES, 'TOOLCHANGES=4 LENGTH=500 WANDER=5 SEED=3')
+    await flowGate(s, 'Gate 0')
+    await flowShot(s, 'synchronization.png')
+    await flowGate(s, 'Follow')
+    await normal(s)
+  } },
+
+  // A clog: the paused print's graph, the trip close up and the debug traces
+  'shots-sync-clog': { out: CONSOLE, run: async s => {
+    await s.profile('boxturtle')
+    await s.panel('#flow-graph', true)
+    await flowDebug(s, false)
+    await job(s, BOXTURTLE_GATES, 'TOOLCHANGES=1 LENGTH=400 WANDER=5 SEED=3 END=clog')
+    await flowShot(s, 'synchronization-clog.png')
+    await flowZoom(s, 0.7, 1)
+    const box = await s.b.rect('#flow-graph .flow-box')
+    await s.b.move(box.x + box.width * 0.8, box.y + box.height * 0.4)
+    await sleep(500)
+    await s.shotOf('synchronization-zoom.png', '#flow-graph', 6)
+    await s.b.click('#flow-graph .flow-buttons button:nth-child(3)')
+    await flowDebug(s, true)
+    await flowShot(s, 'synchronization-debug.png')
+    await flowDebug(s, false)
+    simulator('/print cancel')
+    await sleep(3000)
+    await normal(s)
+  } },
+
+  'shots-sync-tangle': { out: CONSOLE, run: async s => {
+    await s.profile('boxturtle')
+    await s.panel('#flow-graph', true)
+    await flowDebug(s, false)
+    await job(s, BOXTURTLE_GATES, 'TOOLCHANGES=1 LENGTH=400 WANDER=5 SEED=3 END=tangle')
+    await flowShot(s, 'synchronization-tangle.png')
+    simulator('/print cancel')
+    await sleep(3000)
+    await normal(s)
+  } },
+
+  // A proportional buffer (EKF), for the sync-feedback page
+  'shots-sync-ekf': { out: BUFFER, run: async s => {
+    await s.profile('emu')
+    await s.panel('#flow-graph', true)
+    await flowDebug(s, false)
+    await job(s, EMU_GATES, 'TOOLCHANGES=1 LENGTH=600 WANDER=8 SEED=3')
+    await flowGate(s, 'Gate 1')
+    await flowShot(s, 'console-ekf.png')
+    await flowGate(s, 'Follow')
     await normal(s)
   } },
 })

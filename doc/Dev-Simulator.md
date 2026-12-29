@@ -63,6 +63,8 @@ the log away instead of repainting it. Useful meta-commands beyond `/help`:
 | Command | Does |
 |---|---|
 | `/advance N` | jump the virtual clock forward N seconds |
+| `/print job test [END=clog` \| `tangle]` | print a job generated for this machine, optionally on into a clog or a tangle for FlowGuard to catch; `/help print` lists its options |
+| `/feed [GEAR=ratio] [EXTRUDER=ratio]` | make the gear or the extruder feed more or less than commanded, so sync feedback has something to correct |
 | `/live [on` \| `off]` | run the clock while you sit at the prompt; **on by default** at a terminal, off is the reproducible mode |
 | `/vars [mmu` \| `machine]` | `get_status()` of the `mmu` object, the `mmu_machine` object, or both |
 | `/redraw` | repaint the whole screen, log and all — the way back from a corrupted display |
