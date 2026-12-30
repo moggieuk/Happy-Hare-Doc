@@ -566,8 +566,10 @@ python3 -c "import pty; pty.spawn(['make', 'console', 'ARGS=--profile boxturtle2
 node doc_tools/capture_console.mjs --only shots-sync,shots-sync-clog,shots-sync-tangle,shots-sync-ekf --stdin /tmp/sim-in
 ```
 
-The **Clog/Tangle Detection** dial is not photographed: during a job the simulator's status reports FlowGuard as
-not active, so the dial reads Off.
+The **Clog/Tangle Detection** dial is not photographed. The simulator does not wait out a job's printing moves, so
+the printing between two toolchanges passes in a fraction of a second, while status is sent four times a second
+by the wall clock: the dial hardly ever sees FlowGuard active. The graph is unaffected, as each update of the
+controller is a record with its own time.
 
 The `pty` wrapper is there because the simulator answers the page only when it runs under a terminal.
 
