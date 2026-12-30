@@ -70,9 +70,11 @@ links it and adds this section to `moonraker.conf` for you:
 
 ```ini
 [mmu_telemetry]
-max_log_size: 10485760   # bytes per recording file before it rotates
+max_log_size: 10485760   # bytes per recording file before it rotates (10 MB)
 log_backups: 5           # older files kept (.1 to .5)
 ```
+
+Both values are the defaults; change them here to keep larger or more files.
 
 - Moonraker **v0.9.0 or later** is required. If the component cannot load, Moonraker logs
   the reason and carries on running without it.
@@ -82,13 +84,31 @@ log_backups: 5           # older files kept (.1 to .5)
   value, so restart Moonraker yourself after updating.
 - No Klipper or Moonraker fork is needed.
 
-Recordings are written to Moonraker's `logs` folder as `mmu-telemetry.jsonl`, with up to
-five older files beside it (`mmu-telemetry.jsonl.1` to `.5`). Each file is plain text, one
-record per line, and holds the moves and [the sync controller's updates](#the-sync-controllers-updates)
-together. Moonraker writes it on a worker thread; Klipper itself writes no file.
+### Where recordings are kept
 
-A file that reaches `max_log_size` is rotated, and every file opens with the full state of the MMU, so
-each loads in the Console on its own. A long print with one tool can therefore be split over several files,
+Recordings are written to the `logs` folder of the printer's data directory as `mmu-telemetry.jsonl`. On a
+standard installation that is `~/printer_data/logs/mmu-telemetry.jsonl`, so the file appears in the Mainsail or
+Fluidd logs list beside `klippy.log` and can be downloaded from there.
+
+The file is not always there. The `[mmu_telemetry]` section only loads the component, which relays the stream to
+the Console. A file is written only while the recording mode is not `off`:
+
+| Mode | What is written |
+|---|---|
+| `off` (the default) | Nothing. The Console can still follow the printer live, but nothing is saved on the printer. |
+| `on` | Everything, until you turn it off. |
+| `toolchange` | One tool's load, print and unload. The mode then goes back to `off` by itself. |
+
+Set the mode with [`MMU_TELEMETRY`](#commands), or at startup with [`default_telemetry_mode`](#parameter-setup).
+
+Up to `log_backups` older files are kept beside the current one (`mmu-telemetry.jsonl.1` to `.5` by default).
+Each file is plain text, one record per line, and holds the moves and
+[the sync controller's updates](#the-sync-controllers-updates) together. Moonraker writes it on a worker thread;
+Klipper itself writes no file.
+
+A file that reaches `max_log_size` is rotated to `mmu-telemetry.jsonl.1`, the one before it to `.2` and so on. In
+`toolchange` mode the current file is also rotated away when a capture starts, so each capture is its own file.
+Every file opens with the full state of the MMU, so each loads in the Console on its own. A long print with one tool can therefore be split over several files,
 each showing its own part; raise `max_log_size` to keep such a print whole.
 
 ## Parameter Setup

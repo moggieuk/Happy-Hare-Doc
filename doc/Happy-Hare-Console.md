@@ -31,10 +31,12 @@ using the Console to [set up and debug](Feature-Telemetry.md#tuning) your config
 
 - A printer running Klipper, Moonraker and Happy Hare v4.3.0 or later.
 - **nginx**, which Mainsail and Fluidd images already include.
-- For animated movement, [telemetry](Feature-Telemetry.md) turned on (`default_telemetry_mode` in `mmu.cfg`, or
-  `MMU_TELEMETRY`) and Happy Hare's `[mmu_telemetry]` Moonraker component, see
-  [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). Without telemetry the Console
-  still follows the printer's live status, and it can still play saved recordings.
+- For animated movement, Happy Hare's `[mmu_telemetry]` Moonraker component, see
+  [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). It relays the
+  [telemetry](Feature-Telemetry.md) stream to the Console whether or not anything is being recorded; turning
+  recording on (`default_telemetry_mode` in `mmu.cfg`, or `MMU_TELEMETRY`) is only needed to keep a file on the
+  printer, see [where recordings are kept](Feature-Telemetry.md#where-recordings-are-kept). Without the component
+  the Console still follows the printer's live status, and it can still play saved recordings.
 
 ### Install
 
