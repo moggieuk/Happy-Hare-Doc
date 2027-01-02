@@ -923,13 +923,20 @@ def _feature_fan_control(mc, shot):
 def _feature_endless_spool_runout(mc, shot):
     """
     For doc/Feature-Endless-Spool-Runout.md - the EndlessSpool section of Software
-    Options. Generic, not MMU-type-specific, so the boxturtle seed (default) needs
-    no setup - this section is always present.
+    Options, then the per-unit choice of which sensors may start a swap. Generic, not
+    MMU-type-specific, so the boxturtle seed (default) needs no setup: the first is
+    always present and the second shows a tick for each of the unit's gate sensors.
     """
     mc.enter(menu_of('PARAM_ENDLESS_SPOOL_ENABLED'))
     mc.select(symbol('PARAM_ENDLESS_SPOOL_ENABLED'))
     # EndlessSpool enable, on-load and automatic-group checkboxes, off by default
     shot('endless-spool-options')
+    mc.back()  # -> (Top)
+
+    mc.enter('Other Settings')
+    mc.enter('EndlessSpool runout sensors')
+    # one tick per sensor this unit has that can start a swap, all on by default
+    shot('endless-spool-runout-sensors')
 
 
 def _macro_print_start_end(mc, shot):
@@ -1138,7 +1145,7 @@ SESSIONS = [
     {
         'name': 'feature-endless-spool-runout',
         'caption':
-        'doc/Feature-Endless-Spool-Runout.md - the EndlessSpool options screen',
+        'doc/Feature-Endless-Spool-Runout.md - the EndlessSpool options and runout sensor screens',
         'scenes': _feature_endless_spool_runout,
         'outdir': 'Feature-Endless-Spool-Runout',
     },
