@@ -22,7 +22,8 @@ You need:
 - Debian 12, Raspberry Pi OS Bookworm, Ubuntu 22.04, or newer.
 - A touch display on the printer host, ideally 5" or larger at 800x480.
 
-On the printer host, as the user that runs Klipper and Moonraker:
+If KlipperScreen is installed, [switch it off or remove it](#if-klipperscreen-is-installed)
+first. Then, on the printer host, as the user that runs Klipper and Moonraker:
 
 ```bash
 curl -fsSLO https://github.com/freakydude/sailhand/releases/latest/download/get-sailhand.sh
@@ -33,6 +34,33 @@ Sailhand then starts on the display at every boot and is registered with
 Moonraker's update manager. It detects Happy Hare by itself; there is nothing to
 set up for the MMU. For other ways to install it and all options, see
 [Sailhand's installation guide](https://freakydude.github.io/sailhand/docs/install.html).
+
+### If KlipperScreen is installed
+
+Only one program can use the display. Switch [KlipperScreen](KlipperScreen.md) off
+or remove it before you install Sailhand.
+
+**Switch it off** to try Sailhand and keep the way back:
+
+```bash
+sudo systemctl disable --now KlipperScreen
+```
+
+!!! note
+    Leave KlipperScreen out of updates while it is off. Moonraker restarts it
+    after an update, and it takes the display again. If that happened, run the
+    command once more.
+
+To go back to KlipperScreen:
+
+```bash
+sudo systemctl disable --now sailhand
+sudo systemctl enable --now KlipperScreen
+```
+
+**Remove it** if you no longer need it. [KIAUH](KIAUH.md) can do that: **Remove**,
+then **KlipperScreen**. This deletes the service, `~/KlipperScreen` with any changes
+of your own, and the entry in Moonraker's update manager.
 
 ## Gates and filament path
 
@@ -77,7 +105,7 @@ If Happy Hare pauses the print, the status bar shows the reason and the print pa
 shows what to do next:
 
 <p align="center">
-  <img src="Sailhand/pause.png" alt="Sailhand print page paused by a runout on gate 1, with the buttons Resume, Recover, Unlock and Cancel" width="70%">
+  <img src="Sailhand/pause.png" alt="Sailhand print page paused by a tangle on gate 2, with the buttons Resume, Recover, Unlock and Cancel" width="70%">
 </p>
 
 1. Fix the cause.
