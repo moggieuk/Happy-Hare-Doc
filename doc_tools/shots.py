@@ -924,14 +924,22 @@ def _feature_endless_spool_runout(mc, shot):
     """
     For doc/Feature-Endless-Spool-Runout.md - the EndlessSpool section of Software
     Options, then the per-unit choice of which sensors may start a swap. Generic, not
-    MMU-type-specific, so the boxturtle seed (default) needs no setup: the first is
-    always present and the second shows a tick for each of the unit's gate sensors.
+    MMU-type-specific, so the boxturtle seed (default) needs no setup for the first,
+    which is always present. The second shows a tick for each of the unit's gate
+    sensors, and for an encoder once one is enabled as scene setup.
     """
     mc.enter(menu_of('PARAM_ENDLESS_SPOOL_ENABLED'))
     mc.select(symbol('PARAM_ENDLESS_SPOOL_ENABLED'))
     # EndlessSpool enable, on-load and automatic-group checkboxes, off by default
     shot('endless-spool-options')
     mc.back()  # -> (Top)
+
+    # Box Turtle has no encoder by default; fit one so the screen shows all four ticks
+    _additions(mc)
+    mc.select(symbol('MMU_HAS_ENCODER'))
+    mc.toggle()
+    mc.back()  # -> (Top)
+    mc.autofit()
 
     mc.enter('Other Settings')
     mc.enter('EndlessSpool runout sensors')

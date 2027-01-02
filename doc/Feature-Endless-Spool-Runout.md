@@ -160,7 +160,7 @@ In menuconfig this is **Other Settings → EndlessSpool runout sensors**, with
 one tick for each gate sensor or encoder the unit has, all ticked by default:
 
 <p align="center">
-  <img src="Feature-Endless-Spool-Runout/endless-spool-runout-sensors.png" alt="EndlessSpool runout sensors screen: entry, exit and shared exit sensor ticks, all on by default" width="80%">
+  <img src="Feature-Endless-Spool-Runout/endless-spool-runout-sensors.png" alt="EndlessSpool runout sensors screen: entry, exit, shared exit and encoder ticks, all on by default" width="80%">
 </p>
 
 The ticks set this list in the unit's `mmu_parameters.cfg`:
