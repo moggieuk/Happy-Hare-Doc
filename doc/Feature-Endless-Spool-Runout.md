@@ -42,7 +42,7 @@ when it is noticed, because that decides whether the MMU gear still holds it:
 
 | Runout seen by | Filament end | What happens |
 |---|---|---|
-| `mmu_entry` sensor of the selected gate | Before the MMU gear | A normal unload, with your configured tip forming or cutting, then the swap |
+| `mmu_entry` sensor of the selected gate, with every later sensor still seeing filament | Before the MMU gear | A normal unload, with your configured tip forming or cutting, then the swap |
 | `mmu_exit` sensor of the selected gate, `mmu_shared_exit` sensor, or the encoder | Past the MMU gear | The extruder forms a simple built-in tip, pushes the filament back to the MMU gear, then the swap |
 | `extruder` entry sensor or `toolhead` sensor | At the toolhead | Always pauses: the filament end can't be recovered |
 
@@ -50,17 +50,19 @@ Once the gear has lost the filament only the extruder can move it, so nothing
 may shorten it. The built-in tip is a retract, a cooling pause, a short dip
 back, a second pause and a final retract, with distances taken from your
 toolhead dimensions. It never cuts, and it is used in place of the configured
-tip macro, with a console warning saying so. The same built-in tip is used for
-an unload outside a print when no tip macro is configured.
+tip macro, with a console warning saying so. It is used only for such a
+runout: any other unload forms its tip as you have configured it.
+
+An entry sensor's runout is handled a moment after the switch trips, so the
+sensors after the gear are read again at that point. If an exit sensor has
+already cleared, the runout is handled as past the MMU gear. If the `extruder`
+or `toolhead` sensor has cleared, it pauses.
 
 A switch sensor's runout is also checked against the sensors nearer the spool,
 since the filament end can't have reached a sensor while one before it still
-sees filament:
-
-- An `mmu_exit` or `mmu_shared_exit` runout that is contradicted this way is
-  ignored, with a console warning naming the sensors. Check the sensor.
-- An `extruder` or `toolhead` runout that is contradicted still pauses, but
-  the message says the filament has broken or the sensor is faulty.
+sees filament. A runout contradicted this way always pauses, and never starts
+a swap: either the filament has broken between the sensors or one of them is
+faulty, and Happy Hare can't tell which. The message names the sensors.
 
 ### How an encoder trip is judged
 
@@ -172,7 +174,8 @@ endless_spool_runout_sensors : mmu_entry, mmu_exit, mmu_shared_exit, encoder
 A runout seen by a sensor that isn't listed pauses for manual intervention,
 as if EndlessSpool were off, and the message says the sensor is excluded for
 that unit. Untick a sensor if pushing the filament back from it can't work on
-your unit. Naming a sensor the unit doesn't have is harmless. `extruder` and
+your unit. Only sensors the unit has are written to the list, and naming one
+it doesn't have is harmless. `extruder` and
 `toolhead` are refused, because a runout there always pauses. A configuration
 without the option behaves as if every sensor were listed.
 
@@ -329,13 +332,12 @@ read it, but new macros should use `endless_spool_enabled` instead.
   the sensor that saw it isn't in that unit's `endless_spool_runout_sensors`.
   See [Which sensors may start a swap](#which-sensors-may-start-a-swap).
 - **A runout at the extruder or toolhead sensor always pauses** - this is
-  expected: the filament end is too far from the MMU to be recovered. If the
-  message says filament is still detected by other sensors, the filament has
-  broken in the bowden or that sensor is faulty.
-- **A console warning says a runout was ignored** - an `mmu_exit` or
-  `mmu_shared_exit` sensor reported a runout while a sensor nearer the spool
-  still saw filament. Check the reporting sensor with
-  [`MMU_SENSORS`](Reference-Commands.md#mmu_sensors).
+  expected: the filament end is too far from the MMU to be recovered.
+- **A runout pauses saying filament is still detected by other sensors** - a
+  sensor reported a runout while one nearer the spool still saw filament.
+  Look for broken filament between them, then check both sensors with
+  [`MMU_SENSORS`](Reference-Commands.md#mmu_sensors): a switch stuck
+  triggered is as likely as one stuck open. A faulty sensor can be disabled.
 - **A stuck-filament situation isn't being handled by EndlessSpool** - this
   is expected. Clogs and tangles always pause for manual intervention;
   EndlessSpool only ever acts on a confirmed runout.
