@@ -66,6 +66,16 @@ EKF mode converges the same way, just without the oscillation:
   <img src="Feature-Sync-Feedback-Buffer/type-p-simulation.png" alt="Simulated AutoTune convergence with a Type-P proportional sensor: the gear rotation distance converges smoothly on the correct value with no oscillation" width="90%">
 </p>
 
+Those plots come from a standalone simulation. The
+[Happy Hare Console](Happy-Hare-Console.md#mmuextruder-synchronization) draws
+the same traces for your own printer, while it prints or later from a
+recording - here a proportional sensor in EKF mode, the rotation distance
+following the sensor smoothly:
+
+<p align="center">
+  <img src="Feature-Sync-Feedback-Buffer/console-ekf.png" alt="The Console's MMU/Extruder synchronization graph for a Type-P sensor: the rotation distance trace follows the sensor trace smoothly, with no steps" width="90%">
+</p>
+
 A sync-feedback sensor isn't only useful for AutoTune - a compression switch
 or a proportional sensor's threshold can also stand in as the extruder
 homing endstop, and either sensor type feeds [FlowGuard's](Feature-FlowGuard.md)
@@ -188,7 +198,6 @@ sync_feedback_enabled           : 1   # Use the buffer even though it's fitted (
 sync_feedback_speed_multiplier  : 5   # % gear speed delta used to keep filament neutral (switch sensors)
 sync_feedback_boost_multiplier  : 3   # % extra speed boost while first finding neutral (switch sensors)
 sync_feedback_extrude_threshold : 5   # mm of extruder movement between AutoTune checks
-sync_feedback_debug_log         : 0   # 1 = write a telemetry log for tuning (see Tuning)
 
 toolhead_post_load_tension_adjust : 1  # Relax bowden tension to neutral right after loading (see below)
 toolhead_entry_tension_test       : 1  # Check for neutral tension as filament passes the extruder entry (see below)
@@ -356,10 +365,9 @@ for a quick glance without opening the meter:
 - **If AutoTune oscillates or triggers false clogs/tangles**, the usual
   culprit is "play" in the filament path - a large-ID bowden tube or a long
   run lets filament coil up inside it, which looks like more movement than
-  the sensor should be seeing. `sync_feedback_debug_log: 1` writes a
-  per-gate telemetry file for closer analysis - see [Feature: FlowGuard:
-  Tuning with telemetry](Feature-FlowGuard.md#tuning-with-telemetry) for how
-  to read one.
+  the sensor should be seeing. The Happy Hare Console graphs every update of
+  the controller for closer analysis - see [Happy Hare Console: MMU/Extruder
+  synchronization](Happy-Hare-Console.md#mmuextruder-synchronization).
 
 ### Calibrating a proportional sensor
 
@@ -456,7 +464,8 @@ plateau at either end.
 - [Command Reference: `MMU_SENSORS`](Reference-Commands.md#mmu_sensors)
 - [Printer Variables: sync feedback, FlowGuard and tangle prevention](Reference-Printer-Variables.md#sync-feedback-flowguard-and-tangle-prevention)
 - [Feature: FlowGuard](Feature-FlowGuard.md) - the clog/tangle detection and tangle-prevention current boost this sensor feeds
-- [Feature: FlowGuard: Tuning with telemetry](Feature-FlowGuard.md#tuning-with-telemetry) - reading a `sync_feedback_debug_log` telemetry file, including these AutoTune simulation plots' real-print counterparts
+- [Happy Hare Console: MMU/Extruder synchronization](Happy-Hare-Console.md#mmuextruder-synchronization) - the graph of AutoTune and FlowGuard for your own printer, live or from a recording
+- [Feature: FlowGuard: Tuning with telemetry](Feature-FlowGuard.md#tuning-with-telemetry) - using that graph to tune clog and tangle detection
 - [Feature: Sensors](Feature-Sensors.md) - naming/addressing, querying, and enabling/disabling any sensor at runtime
 
 ---

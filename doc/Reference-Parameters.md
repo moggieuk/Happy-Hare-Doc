@@ -37,7 +37,7 @@ regardless of how many physical units make it up.
 | `log_visual` | `1` | Show a visual representation of filament position in the console |
 | `log_startup_status` | `1` | Log a tool-to-gate summary on startup |
 | `log_m117_messages` | `1` | Mirror toolchange messages to the printer display via `M117` |
-| `default_telemetry_mode` | `off` | Motion-telemetry recording after a Klipper restart: `off`, `on` or `toolchange` (the next load, unload or toolchange only). Set in `mmu.cfg` or menuconfig, not changeable with `MMU_TEST_CONFIG`; change it at runtime with [`MMU_TELEMETRY`](Reference-Commands.md#mmu_telemetry) - see [Feature: Telemetry](Feature-Telemetry.md) |
+| `default_telemetry_mode` | `off` | Motion-telemetry recording after a Klipper restart: `off`, `on` or `toolchange` (the next tool only: its load, the printing with it and its unload). Set in `mmu.cfg` or menuconfig, not changeable with `MMU_TEST_CONFIG`; change it at runtime with [`MMU_TELEMETRY`](Reference-Commands.md#mmu_telemetry) - see [Feature: Telemetry](Feature-Telemetry.md) |
 | `suppress_klipper_warnings` | `0` | `1` = send startup Klipper warnings to `mmu.log` instead of the console |
 
 !!! tip
@@ -382,7 +382,7 @@ the buffer-based half of this.
 | `sync_feedback_speed_multiplier` | `5`% | Gear speed delta applied to keep filament neutral in the buffer |
 | `sync_feedback_boost_multiplier` | `3`% | Extra gear speed boost while first finding the neutral position |
 | `sync_feedback_extrude_threshold` | `5` mm | Extruder movement between sync-feedback updates - keep small, but above your retract distance |
-| `sync_feedback_debug_log` | `0` | `1` = write a `sync_<gate>.jsonl` telemetry log, selectable and viewable with `make plot_sync` |
+| `sync_feedback_debug_log` | - | Deprecated and ignored, with a warning at startup; the installer removes it. The sync controller's updates are part of [telemetry](Feature-Telemetry.md#the-sync-controllers-updates) |
 
 ### FlowGuard clog and tangle detection
 

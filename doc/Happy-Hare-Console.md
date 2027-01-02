@@ -31,10 +31,12 @@ using the Console to [set up and debug](Feature-Telemetry.md#tuning) your config
 
 - A printer running Klipper, Moonraker and Happy Hare v4.3.0 or later.
 - **nginx**, which Mainsail and Fluidd images already include.
-- For animated movement, [telemetry](Feature-Telemetry.md) turned on (`default_telemetry_mode` in `mmu.cfg`, or
-  `MMU_TELEMETRY`) and Happy Hare's `[mmu_telemetry]` Moonraker component, see
-  [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). Without telemetry the Console
-  still follows the printer's live status, and it can still play saved recordings.
+- For animated movement, Happy Hare's `[mmu_telemetry]` Moonraker component, see
+  [Telemetry: Moonraker Setup](Feature-Telemetry.md#moonraker-setup). It relays the
+  [telemetry](Feature-Telemetry.md) stream to the Console whether or not anything is being recorded; turning
+  recording on (`default_telemetry_mode` in `mmu.cfg`, or `MMU_TELEMETRY`) is only needed to keep a file on the
+  printer, see [where recordings are kept](Feature-Telemetry.md#where-recordings-are-kept). Without the component
+  the Console still follows the printer's live status, and it can still play saved recordings.
 
 ### Install
 
@@ -158,6 +160,9 @@ Load a saved recording (a `.jsonl` file) to play it with no printer at all. Or r
 | 17 | [Console](#console) | Happy Hare's responses |
 | 18 | [Command box](#console) | Send any G-code command |
 
+Two panels are not numbered in the picture: [Clog/Tangle Detection](#clogtangle-detection) in the side column, and
+[MMU/Extruder synchronization](#mmuextruder-synchronization) in the main area, which starts shut.
+
 Every panel can be shut with the arrow in its heading, and moved or resized with the
 [panel layout](#panel-layout) in Settings.
 
@@ -189,7 +194,8 @@ Your choice is remembered across reconnects.
 (see [Telemetry](Feature-Telemetry.md#debug-a-problem-from-a-recording)) or a saved status capture. A loaded recording
 starts paused at the beginning; only the file drives the scene, and printer controls are disabled. Press **Reconnect**
 to leave the recording and return to the printer. A file can also be dropped on the Connection panel, the movement
-trace or the status capture.
+trace or the status capture. One gate's saved graph (`mmu-sync-gate<N>.jsonl`) is not a recording: it opens in the
+[MMU/Extruder synchronization](#saving-and-loading-one-gate) panel and leaves the scene alone.
 
 **Telemetry logging** is shown only when connected to a printer on the telemetry stream. It reports whether the
 printer is writing the stream to its log file: **off**, **on** or **next toolchange**. The Console does not change
@@ -447,6 +453,113 @@ along that path.
 - **Parked** shows in the heading while the toolhead is parked, with what it parked for and how far the filament is
   retracted: `Parked for pause · retracted 2 mm`.
 
+## Clog/Tangle Detection
+
+The meters of [FlowGuard](Feature-FlowGuard.md), as Mainsail and Fluidd show them: how near the sync-feedback
+buffer's FlowGuard is to a clog or a tangle, the estimated flow rate, the encoder's clog detection where one is
+fitted, and whether tangle prevention is boosting the gear motor.
+
+- **Following a printer** the meters are drawn from the printer's status as it arrives, with either data source.
+- **With a recording or a saved gate open** they show the moment under the pointer on the
+  [synchronization graph](#mmuextruder-synchronization), and the end of the run when the pointer is elsewhere.
+
+## MMU/Extruder synchronization
+
+<p align="center">
+  <img src="Happy-Hare-Console/synchronization.png" alt="The MMU/Extruder synchronization panel: rotation distance and sensor traces of one gate over two runs, with the legend beneath" width="90%">
+</p>
+
+A graph of what the [sync-feedback buffer's](Feature-Sync-Feedback-Buffer.md) controller and
+[FlowGuard](Feature-FlowGuard.md) did while printing, one point for each update of the controller, about two a
+second. It shows how AutoTune settles on a rotation distance, how close FlowGuard came to tripping, and why it
+tripped when it did.
+
+The updates come with Happy Hare's [telemetry](Feature-Telemetry.md#the-sync-controllers-updates), so the graph is
+complete in the Telemetry view and from a recording, and goes back about half an hour when the page is opened in
+the middle of a print. In the Live view it is drawn from the printer's status instead, which has the sensor,
+FlowGuard's level and a trip only; a note under the graph says so. Nothing has to be switched on.
+
+The line at the right of the heading says what is drawn: **Live**, **Recording** or a file's name, then the gate,
+its tool, the unit, whether that gate is loaded and the buffer's sensor type.
+
+### Reading the graph
+
+Time runs from left to right: seconds of printing along the bottom, millimeters of filament along the top. The
+left scale is the rotation distance and the right scale is the sensor.
+
+| Drawn | Meaning |
+|---|---|
+| **RD** | The gear's rotation distance, as the controller set it at each update |
+| **RD tuned** | The rotation distance AutoTune believes is right for the gate |
+| **Sensor** | The buffer sensor's reading, from -1 (tension) to 1 (compression) |
+| **Sensor UI** | Where the controller believes the buffer is. A switch sensor only says when an end is reached, so its reading is smoothed between those moments |
+| **FlowGuard headroom** | The relief FlowGuard has left before it trips, on the right scale: all of it at -1, none at 0, where FlowGuard trips. The amount allowed is `flowguard_max_relief` |
+| **Autotune** | A dot where AutoTune recommended a new rotation distance |
+| **Extreme bias** | A cross where the controller remarked on an update, as when the sensor is at an extreme. Point at it for what was said |
+| **FlowGuard not active** | Crosses along the bottom while FlowGuard was not watching: during a load or an unload, and until the sensor first moves |
+| **Reset** | A dashed line where the controller started afresh. The start of a run is labeled with its number and tool |
+| **Trip** | A red line with a dot at its foot where FlowGuard tripped |
+
+- **Point at the graph** for the values at that moment, which are written under it. Point at a name in the legend
+  for what it is, and click it to hide or show that trace.
+- **Drag across the graph** to zoom in on that part. Double-click it, or press **Show all**, to see everything
+  again; **+** and **−** zoom in steps. The strip under the graph is the whole history with the part in view
+  marked: drag the mark to move along.
+- **Show samples** marks each update on the traces.
+- **Signed distance** makes the top scale the net movement of the filament, with retractions taken off, rather
+  than the total.
+
+### One gate at a time
+
+Each time a gate is loaded the controller starts afresh and runs until that filament is unloaded: a *run*. The
+graph is of one gate, with its runs joined end to end, so its time is the time spent printing with that gate.
+
+**Gate** chooses which gate is drawn, from those that have something to draw:
+
+- **Follow**, the default, draws the gate that is loaded and changes with each toolchange. While a recording is
+  replayed it draws the gate loaded at the step being played, with a line where that step falls.
+- A gate chosen by hand stays until you choose **Follow** again, whatever is loaded or played.
+
+Following a printer, the page keeps about two hours of printing with each gate.
+
+### When FlowGuard trips
+
+<p align="center">
+  <img src="Happy-Hare-Console/synchronization-clog.png" alt="The synchronization graph of a clog: the headroom trace climbs to the trip line, a red line marks the trip and a notice under the graph gives the reason" width="90%">
+</p>
+
+The trip is marked on the graph, and a notice under it says which it was, **CLOG** or **TANGLE**, with Happy
+Hare's reason. A parameter named in the reason, such as `flowguard_max_relief`, is a link: it opens that setting in
+[Runtime parameters](#runtime-parameters) for the unit that tripped. Zoom in on the approach to see the headroom
+being used up:
+
+<p align="center">
+  <img src="Happy-Hare-Console/synchronization-zoom.png" alt="The same graph zoomed in on the last part before the trip, with the values at the pointer written under it" width="90%">
+</p>
+
+[FlowGuard: Tuning](Feature-FlowGuard.md#tuning) says what to change.
+
+### Saving and loading one gate
+
+**Save** downloads the gate being drawn as `mmu-sync-gate<N>.jsonl`, a small file in the same format as a
+recording. **Load**, or dropping the file on the page, shows such a file in the panel on its own: the heading names
+the file, the gate selector is hidden, and the scene and the timeline are untouched. **Live** (**Recording** when a
+recording is open) puts the file away again.
+
+A whole recording holds the graphs of every gate: the trace's [Save](#movement-trace) writes them with the moves,
+and **Load telemetry** brings them back.
+
+### The controller's working
+
+**Show flowguard debug**, in the **Debug** group of Settings (press **Ctrl-D** to show the group), adds the
+controller's own working to the graph and to the values under it: the rotation distance it aims for (`rd_target`),
+the baseline it works from (`rd_ref`), and its estimates of the buffer's position (`x_est`) and of the baseline's
+error (`c_est`).
+
+<p align="center">
+  <img src="Happy-Hare-Console/synchronization-debug.png" alt="The synchronization graph with the controller's internal traces added" width="90%">
+</p>
+
 ## Spoolman library
 
 <p align="center">
@@ -551,7 +664,8 @@ are hidden on a printer:
   **Follow filament** to let it go, beside **Disable** or **Enable**.
 
 **Debug controls** are not tied to the simulator: press **Ctrl-D** to show or hide a **Debug** group in Settings,
-with a gate count preview, slow animation and Bowden scale marks.
+with a gate count preview, slow animation, Bowden scale marks and
+[Show flowguard debug](#the-controllers-working).
 
 ## Troubleshooting
 
@@ -571,6 +685,7 @@ step is playing and while the MMU is busy.
 ## See also
 
 - [Telemetry](Feature-Telemetry.md)
+- [Sync-Feedback Buffer](Feature-Sync-Feedback-Buffer.md) and [FlowGuard](Feature-FlowGuard.md)
 - [The Simulator](Dev-Simulator.md)
 - [Mainsail / Fluidd](Mainsail-Fluidd-Integration.md) and [KlipperScreen](KlipperScreen.md)
 - [Understanding MMU State](Understanding-Operation.md)

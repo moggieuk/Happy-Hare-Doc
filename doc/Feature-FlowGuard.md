@@ -113,11 +113,9 @@ active unit has a buffer and/or encoder.
 ## Tuning
 
 - **False triggers on a buffer-based setup** - raise `flowguard_max_relief`
-  first; it's the single most direct lever. `sync_feedback_debug_log: 1`
-  (see [Sync-Feedback Buffer
-  tuning](Feature-Sync-Feedback-Buffer.md#tuning)) gives you a telemetry
-  log if you need to see exactly how relief movement behaves during a real
-  print before deciding how far to raise it.
+  first; it's the single most direct lever. The Happy Hare Console graphs how
+  relief movement behaves during a real print, if you need to see it before
+  deciding how far to raise it: see [Tuning with telemetry](#tuning-with-telemetry).
 - **False triggers on an encoder-based setup** - see [Encoder
   tuning](Feature-Encoder.md#tuning): try raising `desired_headroom` before
   switching from automatic (`mode: 2`) to a fixed
@@ -135,83 +133,31 @@ active unit has a buffer and/or encoder.
 
 Reading the error message from a real trigger (see the Troubleshooting
 warning below) is usually enough. For genuinely dialing in early detection,
-`sync_feedback_debug_log: 1` writes a per-gate telemetry log to
-`~/printer_data/logs/sync_<gate>.jsonl` - deleted and recreated at the start
-of every print, so copy one elsewhere first if you want to keep it.
+the [Happy Hare Console](Happy-Hare-Console.md) graphs what the sync
+controller and FlowGuard did, update by update, in its
+[MMU/Extruder synchronization](Happy-Hare-Console.md#mmuextruder-synchronization)
+panel:
 
-```ini
-sync_feedback_debug_log: 0   # 0 = normal operation, 1 = write a telemetry log for tuning
-```
-
-From the Happy Hare checkout, use the plotting target. It creates or reuses
-the repository's virtual environment, installs the plotting dependencies,
-lists the available telemetry files, and opens the selected log in the
-interactive viewer:
-
-```bash
-cd ~/Happy-Hare
-make plot_sync
-```
-
-Log discovery defaults to Klipper's logs directory (normally
-`~/printer_data/logs`). Override it when the files are elsewhere:
-
-```bash
-make plot_sync PLOT_LOG_DIR=/tmp
-Available FlowGuard telemetry logs:
-  1) Gate 0  /tmp/sync_0.jsonl
-  2) Gate 12  /tmp/sync_12.jsonl
-Choose a log [1-2]:
-```
-
-The target also saves `sync_feedback_plot.png` in the Happy Hare checkout.
-Use `LOG=/path/to/sync_5.jsonl` to select a file directly and skip the picker,
-or `PLOT_OUT=/path/to/graph.png` to change the saved image path.
-
-!!! warning
-    Don't plot telemetry on the Pi during an active print - it's
-    CPU-intensive enough to trigger a Timer Too Close (TTC) shutdown. Copy
-    the `.jsonl` file to another machine with Happy Hare installed and run
-    `make plot_sync` there instead.
-
-!!! tip "Interactive Plot Viewer"
-    Tuning is usually a one-time activity, so it's worth doing on a desktop
-    or laptop rather than the Pi: install Happy Hare there too and copy the
-    telemetry file across. Run `make plot_sync PLOT_LOG_DIR=<directory>`
-    from a graphical session (not piped through SSH); the target installs
-    its own plotting dependencies and opens an interactive viewer with zoom
-    and pan controls for inspecting a specific region closely:
-
-    <p align="center">
-      <img src="Feature-FlowGuard/matplot-viewer.png" alt="The interactive matplotlib plot viewer's toolbar - pan, zoom, and save controls" width="55%">
-    </p>
-
-**Reading the plot**: the fine red "ramp" trace is the key signal - a
-dash-dotted line rising toward the `flowguard_max_relief` threshold, with
-the trigger point itself marked by a heavy vertical bar where it crosses
-zero. Green dots mark AutoTune correction points; small × marks show where
-FlowGuard was inactive (during a load/unload or purge, when readings aren't
-meaningful). A false trigger is almost always "play" in the filament path -
-a large-ID or long bowden lets filament coil up inside it, which reads as
-more relief movement than a "perfect", play-free system would actually see.
+1. Open the Console with **Telemetry stream** as the data source and print.
+   Nothing needs switching on to watch. To keep a file to look at later, or to
+   send to someone, record with `MMU_TELEMETRY MODE=on` (see
+   [Telemetry](Feature-Telemetry.md#commands)).
+2. Watch the **FlowGuard headroom** trace. It climbs toward the trip line as
+   relief movement is used up, and falls back when the sensor leaves its
+   extreme.
+3. A trip is marked on the graph, with Happy Hare's reason under it. The
+   `flowguard_max_relief` it names is a link that opens the setting.
 
 <p align="center">
-  <img src="Feature-FlowGuard/tuning-flowguard.png" alt="Annotated FlowGuard telemetry plot: the ramp trace crossing zero at the trigger point, with flowguard_max_relief called out" width="70%">
+  <img src="Happy-Hare-Console/synchronization-tangle.png" alt="The Console's MMU/Extruder synchronization graph of a tangle: the FlowGuard headroom trace climbs to the trip line, where a vertical mark and a notice give the reason" width="90%">
 </p>
 
-A full simulated example, tripping a tangle on a Type-P (proportional)
-sensor - the same shape a real print's telemetry takes when
-`flowguard_max_relief` is set tighter than the filament path's actual play:
-
-<p align="center">
-  <img src="Feature-FlowGuard/type-p-simulation-tangle.png" alt="Simulated FlowGuard telemetry tripping a tangle on a Type-P sensor, annotated with the trigger reason and triggering parameter" width="90%">
-</p>
-
-!!! note
-    The equivalent [Type-D simulation](Feature-FlowGuard/type-d-simulation-tangle.png)
-    mislabels its own trigger reason as `flowguard_max_motion` - a labeling
-    bug in the plot itself, not a real setting; the actual parameter is
-    `flowguard_max_relief`, as correctly shown in the Type-P plot above.
+A false trigger is almost always "play" in the filament path - a large-ID or
+long bowden lets filament coil up inside it, which reads as more relief
+movement than a "perfect", play-free system would actually see. If the
+headroom trace comes close to the trip line in a print that is going well,
+raise `flowguard_max_relief`. The [Console page](Happy-Hare-Console.md#mmuextruder-synchronization)
+explains every trace and mark.
 
 ## Troubleshooting
 

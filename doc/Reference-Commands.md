@@ -899,21 +899,21 @@ MMU_TD1 INIT_ALL=1             ...Reboot every scanner on all units
 
 ### MMU_TELEMETRY
 
-*Record motion telemetry to the Moonraker log*
+*Record motion telemetry to mmu-telemetry.jsonl for the Happy Hare Console*
 
 **Parameters**
 
 ```{.text .console-output}
 MMU_TELEMETRY [MODE=[off|on|toolchange]]
   MODE=on          ...record everything until switched off
-  MODE=toolchange  ...record the next load, unload or toolchange command, then stop
+  MODE=toolchange  ...record the next tool: its load, the printing with it and its unload, then stop
   MODE=off         ...stop recording
   (no parameters)  ...report the current mode and the default (default_telemetry_mode in mmu.cfg)
 ```
 
 ```{.text .console-output}
 Examples:
-MMU_TELEMETRY MODE=toolchange ...then run T1 to capture just that toolchange
+MMU_TELEMETRY MODE=toolchange ...then run T1 to capture T1 from its load until it is unloaded or the print ends
 MMU_TELEMETRY MODE=off ...close the log
 ```
 

@@ -554,6 +554,25 @@ the page. The **Debug** group of Settings is hidden until Ctrl-D is pressed, so 
 **Telemetry logging** exists only against a real printer, so it is described in the page text rather than
 photographed.
 
+`--only shots-sync,shots-sync-clog,shots-sync-tangle,shots-sync-ekf` photographs the **MMU/Extruder synchronization** panel (and the
+Console graph on [Sync-Feedback Buffer](../doc/Feature-Sync-Feedback-Buffer.md)) from prints of the simulator's
+generated job, `/print job test`, one of them into a clog and one into a tangle. That job is started at the
+simulator's own prompt, not from the page, so these recipes need the simulator's input: start the simulator reading
+a named pipe and name the pipe with `--stdin`. Each recipe takes some minutes, as its job is printed in full.
+
+```bash
+mkfifo /tmp/sim-in && sleep 100000 > /tmp/sim-in &
+python3 -c "import pty; pty.spawn(['make', 'console', 'ARGS=--profile boxturtle2_ercf --seed 7028'])" < /tmp/sim-in
+node doc_tools/capture_console.mjs --only shots-sync,shots-sync-clog,shots-sync-tangle,shots-sync-ekf --stdin /tmp/sim-in
+```
+
+The **Clog/Tangle Detection** dial is not photographed. The simulator does not wait out a job's printing moves, so
+the printing between two toolchanges passes in a fraction of a second, while status is sent four times a second
+by the wall clock: the dial hardly ever sees FlowGuard active. The graph is unaffected, as each update of the
+controller is a record with its own time.
+
+The `pty` wrapper is there because the simulator answers the page only when it runs under a terminal.
+
 `--only shots-readme` takes the three images the Console repository's own README shows, at twice the
 size, into `../Happy-Hare-Console/docs` (or the folder given with `--readme`). The script writes PNG;
 convert `console.png` and `spoolman-library.png` to JPEG there (`sips -s format jpeg -s formatOptions 82`).
