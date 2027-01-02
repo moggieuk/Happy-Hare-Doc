@@ -53,10 +53,12 @@ toolhead dimensions. It never cuts, and it is used in place of the configured
 tip macro, with a console warning saying so. It is used only for such a
 runout: any other unload forms its tip as you have configured it.
 
-An entry sensor's runout is handled a moment after the switch trips, so the
-sensors after the gear are read again at that point. If an exit sensor has
-already cleared, the runout is handled as past the MMU gear. If the `extruder`
-or `toolhead` sensor has cleared, it pauses.
+A runout is acted on a moment after it is noticed, so the sensors are read
+again at that point. Whatever saw the runout, it pauses instead of swapping
+if the `extruder` or `toolhead` sensor has already cleared. For an entry
+sensor's runout, an exit sensor that has cleared means it is handled as past
+the MMU gear; this is checked again just before the tip is formed, including
+for an unload you run by hand after a pause.
 
 A switch sensor's runout is also checked against the sensors nearer the spool,
 since the filament end can't have reached a sensor while one before it still
