@@ -147,6 +147,7 @@ RFID
 RFIDs
 roledescription
 SAMD
+Sailhand
 Savox
 SIGWINCH
 Skinnydip

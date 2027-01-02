@@ -140,6 +140,7 @@ nav:
       - Happy Hare Console: Happy-Hare-Console.md
       - KlipperScreen: KlipperScreen.md
       - Mainsail / Fluidd: Mainsail-Fluidd-Integration.md
+      - Sailhand: Sailhand.md
   - Tuning:
       - Blobbing and Stringing: Blobbing-and-Stringing.md
   - Features:
