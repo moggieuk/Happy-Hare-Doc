@@ -411,7 +411,8 @@ already run.
 
 ## See also
 
-- [KlipperScreen](KlipperScreen.md) / [Mainsail / Fluidd](Mainsail-Fluidd-Integration.md) -
+- [KlipperScreen](KlipperScreen.md) / [Mainsail / Fluidd](Mainsail-Fluidd-Integration.md) /
+  [Sailhand](Sailhand.md) -
   the same operations from a touchscreen/web UI instead of the console
 - [Custom Load/Unload Sequences](Custom-Load-Unload-Sequences.md) - the full
   state machine and step-command mechanism behind the load/unload overview
